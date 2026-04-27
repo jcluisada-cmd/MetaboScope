@@ -53,3 +53,6 @@ workbox-*.js
 
 # Claude Code (local settings only — partagés via .claude/settings.json si besoin)
 .claude/settings.local.json
+
+# Remember skill — état local de session (ne pas committer)
+.remember/
