@@ -599,19 +599,45 @@ HUG:pharmacoclin_dynamic           ← future ressource en ligne (si export réc
 
 Niveau de preuve par défaut pour HUG / CBIP : `IVH-O` (consensus expert institutionnel — pas zone grise).
 
-### 9.5 Sources externes — état au 2026-04-27 (post-brainstorming)
+### 9.5 Sources externes + audit pré-généré — état au 2026-04-27 (post-brainstorming)
 
-Les fichiers d'extraction sont arrivés avant l'implémentation. Présents à la racine du repo (en `.gitignore`) :
+Les fichiers d'extraction sont arrivés avant l'implémentation. Tout est regroupé dans `data_hug_cbip/` à la racine du repo (en `.gitignore` — extraction reproductible).
+
+#### Sources brutes
 
 | Fichier | Volume | Méthode | Qualité observée |
 |---|---|---|---|
-| `hug_2020_opus.json` | 245 mol. | Extraction multimodale Claude Opus 4.7 sur ZIP de 2 JPEG (PDF HUG d'origine) | Élevée — rang substrat (majeure/mineure) + flag `metabolite_actif` (le `!`) capturé correctement |
-| `cbip_gpt.json` | 472 mol. | Extraction GPT du HTML CBIP | Élevée — couverture étendue 2024+, condition sémantique préservée (codéine prodrogue), pas de rang substrat (limitation source) |
-| `CBIP_interactions_V3_audit.json` | 12 KB | Auto-audit GPT du CBIP | Très utile — révèle 45 incohérences internes au CBIP source (graphies dupliquées + table CYP ≠ pivot) |
+| `data_hug_cbip/hug_2020_opus.json` | 245 mol. | Extraction multimodale Claude Opus 4.7 sur ZIP de 2 JPEG (PDF HUG d'origine) | Élevée — rang substrat (majeure/mineure) + flag `metabolite_actif` (le `!`) capturé correctement |
+| `data_hug_cbip/cbip_gpt.json` | 472 mol. | Extraction GPT du HTML CBIP | Élevée — couverture étendue 2024+, condition sémantique préservée (codéine prodrogue), pas de rang substrat (limitation source) |
+| `data_hug_cbip/CBIP_interactions_V3_audit.json` | 12 KB | Auto-audit GPT du CBIP | Révèle 45 incohérences internes au CBIP source (graphies dupliquées + table CYP ≠ pivot) |
+| `data_hug_cbip/Doc HUG 2020.pdf` | 176 KB | Source originale HUG | Référence visuelle |
+| `data_hug_cbip/CBIP _ Interactions des médicaments.html` | 351 KB | Source originale CBIP | Référence pour parser cheerio (T20 optionnelle) |
 
-**Pas de `hug_2020_gpt.json`** → la cross-validation inter-LLM sur HUG n'a pas eu lieu. Le script `compare-sources.mjs` (T21) tourne avec les sources disponibles ; si une 2ᵉ extraction HUG arrive un jour, il la consommera automatiquement.
+**Pas de `hug_2020_gpt.json`** → la cross-validation inter-LLM sur HUG n'a pas eu lieu. Mitigation : l'audit CBIP↔HUG ci-dessous joue partiellement ce rôle de cross-validation indirecte.
 
-Le prompt initial pour Gemini Pro 2.5 (variante 1) reste pertinent en backup si une 2ᵉ extraction est souhaitée. Voir conversation brainstorming.
+#### Audit comparatif CBIP × HUG pré-généré
+
+Trois fichiers livrés en supplément, **prêts à consommer** par `compare-sources.mjs` (T21 simplifiée) :
+
+| Fichier | Volume | Contenu |
+|---|---|---|
+| `data_hug_cbip/metaboscope_audit_cbip_vs_hug_summary.json` | 1.9 KB | Statistiques exécutives + liste des 27 molécules high-severity à arbitrer |
+| `data_hug_cbip/metaboscope_audit_cbip_vs_hug_divergences.csv` | 106 KB · 1194 lignes | Listing complet : `nom, canonical_key, type, category, voie, severity, action` |
+| `data_hug_cbip/metaboscope_audit_cbip_vs_hug_complete.json` | 1.7 MB | Données fusionnées par molécule (matériel direct pour `molecules_extension_cbip_hug.json` v1.1) |
+
+**Métriques clés de l'audit** :
+- 508 molécules union (202 dans les 2 sources · 263 CBIP-only · 43 HUG-only)
+- **30 divergences de puissance "high severity"** (27 molécules) : conflits réels à arbitrer manuellement avant ingestion v1.1
+- 1127 cas "medium" avec recommandation d'action déjà inscrite (ex. `conserver_CBIP_flag_source_unique`)
+- 64 cas "fiabilité élevée" (concordance majoritaire CBIP-HUG → ingestion automatisable)
+
+**Molécules high-severity à arbitrer manuellement (v1.1)** : amiodarone, atazanavir, bosentan, carbamazépine, ciprofloxacine, clopidogrel, darunavir, diltiazem, éfavirenz, enzalutamide, érythromycine, ésoméprazole, fluconazole, fluvastatine, imatinib, ledipasvir, moclobémide, modafinil, oméprazole, propafénone, rifabutine, rifampicine, roxithromycine, saquinavir, tipranavir, vérapamil, voriconazole.
+
+Toutes sont des inducteurs/inhibiteurs majeurs en pratique clinique → la divergence de puissance entre CBIP et HUG sur ces molécules a un impact direct sur le scoring Module 2.
+
+#### Conséquence sur la T21
+
+T21 (`compare-sources.mjs`) **n'a plus à recalculer l'audit** — il existe déjà. Elle devient un wrapper qui consomme les fichiers pré-générés et produit un rapport markdown navigable + une liste de molécules prêtes à enrichir le JSON v1.1. Voir plan d'implémentation `docs/superpowers/plans/2026-04-27-metaboscope-modules.md` pour le détail.
 
 ---
 

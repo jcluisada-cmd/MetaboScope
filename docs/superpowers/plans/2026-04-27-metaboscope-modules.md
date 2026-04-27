@@ -2725,25 +2725,29 @@ git commit -m "feat(scripts): parse-cbip.mjs — extraction tableau pivot HTML C
 
 ---
 
-## Task 21 : `compare-sources.mjs` (MoE 3 sources + audit interne CBIP)
+## Task 21 : `compare-sources.mjs` (consommateur de l'audit pré-généré)
 
 **Files:**
 - Create: `scripts/compare-sources.mjs`
 - Modify: `package.json`
 
-**Sources réellement disponibles (post-brainstorming 2026-04-27)** :
-- `hug_2020_opus.json` (245 mol., extraction Opus avec rang substrat + métabolite_actif)
-- `cbip_gpt.json` (472 mol., extraction GPT, sans rang substrat)
-- `CBIP_interactions_V3_audit.json` (audit interne GPT, 45 divergences à dédupliquer/arbitrer)
-- 5 JSON molécules MétaboScope existants (77 mol.)
+**Mise à jour 2026-04-27 (post-livraison audit)** : un audit comparatif CBIP × HUG est déjà disponible dans `data_hug_cbip/` (3 fichiers : `metaboscope_audit_cbip_vs_hug_{summary,divergences,complete}.{json,csv,json}`). T21 ne réimplémente plus la comparaison — elle **consomme** ces fichiers et croise avec les JSON MétaboScope existants pour produire un rapport actionnable.
 
-Pas de `hug_2020_gpt.json` → **pas de cross-validation inter-LLM sur HUG**. La section "divergences inter-LLM" du rapport est conservée optionnelle (si un jour une 2ᵉ extraction HUG arrive, le script la consommera automatiquement).
+**Sources disponibles (chemins actualisés)** :
+- `data_hug_cbip/hug_2020_opus.json` (245 mol.)
+- `data_hug_cbip/cbip_gpt.json` (472 mol.)
+- `data_hug_cbip/CBIP_interactions_V3_audit.json` (audit interne CBIP, 45 incohérences)
+- `data_hug_cbip/metaboscope_audit_cbip_vs_hug_summary.json` (508 mol union, 27 high-severity)
+- `data_hug_cbip/metaboscope_audit_cbip_vs_hug_divergences.csv` (1194 lignes, prêt à filtrer)
+- `data_hug_cbip/metaboscope_audit_cbip_vs_hug_complete.json` (1.7 MB, données fusionnées par molécule)
+- 5 JSON molécules MétaboScope existants (77 mol.) dans `src/data/molecules/`
 
-- [ ] **Step 1 : Créer le script**
+- [ ] **Step 1 : Créer le script (consommateur de l'audit pré-généré)**
 
 ```javascript
 // scripts/compare-sources.mjs
-// MoE multi-sources : HUG-Opus × CBIP-GPT × JSON existants + audit interne CBIP
+// Consomme l'audit CBIP × HUG pré-généré dans data_hug_cbip/
+// + croise avec JSON MétaboScope existants
 // Sortie : docs/audits/cbip-hug-divergences-{YYYY-MM-DD}.md
 
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from 'fs';
@@ -2752,18 +2756,15 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
+const DATA = join(ROOT, 'data_hug_cbip');
 
 function loadJson(path, label) {
   if (!existsSync(path)) {
-    console.warn(`[WARN] Source ${label} absente : ${path} — étape ignorée.`);
+    console.warn(`[WARN] ${label} absent : ${path}`);
     return null;
   }
-  try {
-    return JSON.parse(readFileSync(path, 'utf8'));
-  } catch (e) {
-    console.error(`[ERREUR] ${label} : JSON invalide (${e.message})`);
-    return null;
-  }
+  try { return JSON.parse(readFileSync(path, 'utf8')); }
+  catch (e) { console.error(`[ERREUR] ${label} : ${e.message}`); return null; }
 }
 
 function loadMolecules() {
@@ -2776,255 +2777,136 @@ function loadMolecules() {
   return all;
 }
 
-const cbip = loadJson(join(ROOT, 'cbip_gpt.json'), 'CBIP-GPT');
-const cbipAudit = loadJson(join(ROOT, 'CBIP_interactions_V3_audit.json'), 'CBIP audit V3');
-const hugOpus = loadJson(join(ROOT, 'hug_2020_opus.json'), 'HUG-Opus');
-const hugGpt = loadJson(join(ROOT, 'hug_2020_gpt.json'), 'HUG-GPT (optionnel)');  // futur
-const cbipParsed = loadJson(join(ROOT, 'cbip_2024.json'), 'CBIP cheerio (optionnel)'); // si T20 exécuté
+// Audit pré-généré (source de vérité pour la comparaison CBIP × HUG)
+const summary = loadJson(join(DATA, 'metaboscope_audit_cbip_vs_hug_summary.json'), 'audit summary');
+const complete = loadJson(join(DATA, 'metaboscope_audit_cbip_vs_hug_complete.json'), 'audit complete');
+const divergencesCsv = existsSync(join(DATA, 'metaboscope_audit_cbip_vs_hug_divergences.csv'))
+  ? readFileSync(join(DATA, 'metaboscope_audit_cbip_vs_hug_divergences.csv'), 'utf8')
+  : null;
+
+// Sources brutes (pour cross-référence)
+const cbip = loadJson(join(DATA, 'cbip_gpt.json'), 'CBIP-GPT');
+const hugOpus = loadJson(join(DATA, 'hug_2020_opus.json'), 'HUG-Opus');
 const json = loadMolecules();
 
-const presentSources = [
-  cbip && 'cbip-gpt', cbipParsed && 'cbip-cheerio',
-  hugOpus && 'hug-opus', hugGpt && 'hug-gpt',
-  cbipAudit && 'cbip-audit-v3',
-].filter(Boolean);
-
-console.log(`Sources disponibles : ${presentSources.join(', ')}`);
-console.log(`JSON MétaboScope existants : ${json.length} molécules`);
-
-if (!cbip && !cbipParsed && !hugOpus && !hugGpt) {
-  console.error('[ERREUR] Aucune source externe disponible.');
+if (!summary || !complete) {
+  console.error('[ERREUR] Audit pré-généré absent. Régénérer avec un agent (GPT/Opus) ou consulter docs/superpowers/specs/.../§9.5');
   process.exit(1);
 }
 
-// Normalisation NFD pour matching tolérant aux accents (key principal)
+// Normalisation NFD pour matching tolérant aux accents
 function key(name) {
   return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-function buildIndex(arr) {
-  const m = new Map();
-  if (!arr) return m;
-  for (const x of arr) {
-    const name = x.nom_dci ?? x.nom;
-    if (name) {
-      const k = key(name);
-      // Si déjà présent (duplication NFD type 'éliglustat'/'eliglustat'), fusionner
-      if (m.has(k)) {
-        const prev = m.get(k);
-        m.set(k, mergeMolecules(prev, x));
-      } else {
-        m.set(k, x);
-      }
+// Index des molécules JSON existantes (pour identifier ce qui doit être enrichi vs déjà présent)
+const idxJson = new Map();
+for (const m of json) {
+  if (m.nom_dci) idxJson.set(key(m.nom_dci), m);
+  for (const s of m.synonymes ?? []) idxJson.set(key(s), m);
+}
+
+// Extraction des divergences high-severity depuis l'audit (à arbitrer manuellement avant ingestion v1.1)
+const highSeverityMolecules = summary.priority_review?.high_severity_molecules ?? [];
+
+// Parser le CSV des divergences pour extraire les entrées high-severity
+const highSeverityDivergences = [];
+if (divergencesCsv) {
+  const lines = divergencesCsv.split('\n').slice(1).filter(Boolean); // skip header
+  for (const line of lines) {
+    const [nom, canonical_key, type, category, voie, severity, action] = line.split(',');
+    if (severity === 'high') {
+      highSeverityDivergences.push({ nom, canonical_key, type, category, voie, action });
     }
   }
-  return m;
 }
 
-function mergeMolecules(a, b) {
-  // Fusion permissive : union des entrées substrat/inh/ind par voie
-  const merge = (arrA, arrB, keyFn) => {
-    const map = new Map();
-    [...(arrA ?? []), ...(arrB ?? [])].forEach(item => {
-      const k = keyFn(item);
-      if (!map.has(k)) map.set(k, item);
-    });
-    return Array.from(map.values());
-  };
-  return {
-    nom: a.nom ?? b.nom,
-    substrat: merge(a.substrat, b.substrat, s => s.voie),
-    inhibiteur: merge(a.inhibiteur, b.inhibiteur, s => `${s.voie}|${s.puissance}`),
-    inducteur: merge(a.inducteur, b.inducteur, s => `${s.voie}|${s.puissance}`),
-  };
-}
-
-// Indexer les divergences internes CBIP signalées par l'audit V3
-// pour pouvoir les annoter dans le rapport
-const cbipInternalDiscrepancies = new Map();
-if (cbipAudit?.index_crosscheck?.discrepancies) {
-  for (const d of cbipAudit.index_crosscheck.discrepancies) {
-    const k = key(d.molecule);
-    if (!cbipInternalDiscrepancies.has(k)) cbipInternalDiscrepancies.set(k, []);
-    cbipInternalDiscrepancies.get(k).push(d);
-  }
-}
-
-const idxCbip = buildIndex(cbip?.molecules);
-const idxCbipParsed = buildIndex(cbipParsed?.molecules);
-const idxHugOpus = buildIndex(hugOpus?.molecules);
-const idxHugGpt = buildIndex(hugGpt?.molecules);
-const idxJson = buildIndex(json);
-
-const allNames = new Set();
-[idxCbip, idxCbipParsed, idxHugOpus, idxHugGpt, idxJson].forEach(m => m.forEach((_, k) => allNames.add(k)));
-
-const corroborations = [];
-const divergencesInterLLM = []; // HUG-Opus ≠ HUG-GPT (si dispo)
-const divergencesInterSrc = []; // CBIP ≠ HUG-Opus
-const divergencesJson = [];      // sources vs JSON existant
-const enrichissements = [];
-
-function compareLlmExtractions(opus, gpt) {
-  const diffs = [];
-  const cmp = (axis, a, b) => {
-    if (JSON.stringify(a ?? null) !== JSON.stringify(b ?? null)) {
-      diffs.push({ axis, opus: a, gpt: b });
-    }
-  };
-  cmp('substrat', opus.substrat, gpt.substrat);
-  cmp('inhibiteur', opus.inhibiteur, gpt.inhibiteur);
-  cmp('inducteur', opus.inducteur, gpt.inducteur);
-  return diffs;
-}
-
-function compareCbipHug(cbipMol, hugMol) {
-  if (!cbipMol || !hugMol) return [];
-  const diffs = [];
-  const cbipVoies = new Set((cbipMol.substrat ?? []).map(s => s.voie));
-  const hugVoies = new Set((hugMol.substrat ?? []).map(s => s.voie));
-  for (const v of cbipVoies) if (!hugVoies.has(v)) diffs.push({ axis: 'substrat', voie: v, source: 'CBIP_only' });
-  for (const v of hugVoies) if (!cbipVoies.has(v)) diffs.push({ axis: 'substrat', voie: v, source: 'HUG_only' });
-  // Inhibiteurs : comparer la puissance pour les voies communes
-  for (const ic of cbipMol.inhibiteur ?? []) {
-    const ih = (hugMol.inhibiteur ?? []).find(x => x.voie === ic.voie);
-    if (!ih) diffs.push({ axis: 'inhibiteur', voie: ic.voie, source: 'CBIP_only', puissance: ic.puissance });
-    else if (ih.puissance !== ic.puissance) diffs.push({ axis: 'inhibiteur', voie: ic.voie, cbip: ic.puissance, hug: ih.puissance });
-  }
-  for (const ih of hugMol.inhibiteur ?? []) {
-    if (!(cbipMol.inhibiteur ?? []).find(x => x.voie === ih.voie)) {
-      diffs.push({ axis: 'inhibiteur', voie: ih.voie, source: 'HUG_only', puissance: ih.puissance });
-    }
-  }
-  return diffs;
-}
-
-function compareJsonSources(jsonMol, externalMol, label) {
-  const diffs = [];
-  if (!jsonMol || !externalMol) return diffs;
-  const jsonMaj = new Set((jsonMol.phase1_cyp ?? []).filter(e => e.rang === 'majeur').map(e => e.isoforme));
-  const jsonMin = new Set((jsonMol.phase1_cyp ?? []).filter(e => e.rang === 'mineur').map(e => e.isoforme));
-  const knownVoies = new Set([...jsonMaj, ...jsonMin]);
-
-  for (const s of externalMol.substrat ?? []) {
-    const voie = s.voie?.replace('CYP3A4/5', 'CYP3A4');
-    const isMaj = s.rang === 'majeure' || s.rang === 'majeur';
-    if (isMaj && !jsonMaj.has(voie)) {
-      diffs.push({ axis: 'substrat_majeur', voie, source: label, jsonHas: jsonMin.has(voie) ? 'mineur' : 'absent' });
-    } else if (!isMaj && !knownVoies.has(voie) && voie) {
-      diffs.push({ axis: 'substrat', voie, source: label, jsonHas: 'absent' });
-    }
-  }
-  return diffs;
-}
-
-for (const name of [...allNames].sort()) {
-  const c = idxCbip.get(name) ?? idxCbipParsed.get(name);
-  const ho = idxHugOpus.get(name);
-  const hg = idxHugGpt.get(name);
-  const j = idxJson.get(name);
-
-  // 1. Inter-LLM HUG (si les deux dispo)
-  if (ho && hg) {
-    const d = compareLlmExtractions(ho, hg);
-    if (d.length > 0) divergencesInterLLM.push({ name, diffs: d });
-  }
-
-  // 2. Inter-source CBIP vs HUG-Opus
-  if (c && ho) {
-    const d = compareCbipHug(c, ho);
-    if (d.length > 0) divergencesInterSrc.push({ name, diffs: d });
-  }
-
-  // 3. Sources externes vs JSON existant
-  if (j && (c || ho)) {
-    const dCbip = c ? compareJsonSources(j, c, 'CBIP') : [];
-    const dHug = ho ? compareJsonSources(j, ho, 'HUG-Opus') : [];
-    const all = [...dCbip, ...dHug];
-    if (all.length === 0) corroborations.push(name);
-    else divergencesJson.push({ name, diffs: all });
-  } else if (!j && (c || ho)) {
-    enrichissements.push({
-      name,
-      sources: [c && 'CBIP-GPT', ho && 'HUG-Opus'].filter(Boolean),
-      cbipInternalIssue: cbipInternalDiscrepancies.has(name),
+// Cross-référence audit × JSON MétaboScope : détecter les molécules enrichissables
+const candidatsIngestion = [];   // molécules dans audit mais absentes du JSON MétaboScope
+const recouvrementJson = [];      // molécules dans audit ET déjà dans JSON
+for (const molAudit of complete.merged_data ?? complete.molecules ?? []) {
+  const k = key(molAudit.nom ?? molAudit.canonical_key ?? '');
+  if (!k) continue;
+  if (idxJson.has(k)) {
+    recouvrementJson.push({ name: molAudit.nom, jsonId: idxJson.get(k).id });
+  } else {
+    candidatsIngestion.push({
+      name: molAudit.nom ?? molAudit.canonical_key,
+      reliability: molAudit.reliability,
+      sources: molAudit.sources_present ?? ['CBIP', 'HUG'].filter(s => molAudit[`in_${s.toLowerCase()}`]),
     });
   }
 }
 
-// Génération du rapport
+// Génération du rapport markdown
 const date = new Date().toISOString().slice(0, 10);
 const auditDir = join(ROOT, 'docs', 'audits');
 if (!existsSync(auditDir)) mkdirSync(auditDir, { recursive: true });
 const outPath = join(auditDir, `cbip-hug-divergences-${date}.md`);
 
-let md = `# MoE multi-sources — rapport ${date}\n\n`;
-md += `Sources comparées : ${presentSources.join(', ')} + JSON MétaboScope (${json.length} mol.)\n\n`;
-md += `## Statistiques\n\n`;
-md += `- **Corroborations** (concordance JSON × sources externes) : ${corroborations.length}\n`;
-if (divergencesInterLLM.length > 0) md += `- **Divergences inter-LLM** (HUG-Opus ≠ HUG-GPT) : ${divergencesInterLLM.length}\n`;
-md += `- **Divergences inter-sources** (CBIP ≠ HUG-Opus) : ${divergencesInterSrc.length}\n`;
-md += `- **Divergences sources vs JSON** : ${divergencesJson.length}\n`;
-md += `- **Enrichissements proposés** (présent dans sources, absent du JSON) : ${enrichissements.length}\n`;
-md += `- **Divergences internes CBIP** (signalées par audit V3) : ${cbipInternalDiscrepancies.size}\n\n`;
+const counts = summary.counts ?? {};
+const divCounts = summary.divergence_counts ?? {};
 
-if (cbipAudit) {
-  md += `## Sanity check audit V3 CBIP\n\n`;
-  md += `- Molécules CBIP-GPT : ${cbipAudit.counts?.molecules ?? '?'} · audit-référence : ${cbipAudit.index_crosscheck?.reference_molecules ?? '?'}\n`;
-  md += `- Substrats CBIP : ${cbipAudit.counts?.substrat ?? '?'} (CYP3A4/5 dominant : ${cbipAudit.counts_by_voie_category?.['CYP3A4/5']?.substrat ?? '?'})\n`;
-  md += `- CYP2E1 = 0 partout → catégorie absente du CBIP\n\n`;
+let md = `# MétaboScope — rapport multi-sources ${date}\n\n`;
+md += `Audit pré-généré dans \`data_hug_cbip/metaboscope_audit_cbip_vs_hug_*\` croisé avec ${json.length} molécules JSON MétaboScope.\n\n`;
+
+md += `## Statistiques globales\n\n`;
+md += `- **Union CBIP × HUG** : ${counts.molecules_union ?? '?'} molécules\n`;
+md += `- **CBIP** : ${counts.cbip_molecules ?? '?'} · **HUG** : ${counts.hug_molecules ?? '?'}\n`;
+md += `- **Recouvrement CBIP ∩ HUG** : ${counts.molecules_in_both_after_normalization ?? '?'}\n`;
+md += `- **CBIP-only** : ${counts.molecules_cbip_only ?? '?'} · **HUG-only** : ${counts.molecules_hug_only ?? '?'}\n`;
+md += `- **MétaboScope JSON existants** : ${json.length}\n`;
+md += `- **Recouvrement audit × JSON** : ${recouvrementJson.length} (déjà couverts)\n`;
+md += `- **Candidats ingestion v1.1** : ${candidatsIngestion.length} (présents dans audit, absents du JSON)\n\n`;
+
+md += `## Divergences par catégorie\n\n`;
+md += `| Catégorie | Cas |\n|---|---|\n`;
+for (const [k, v] of Object.entries(divCounts)) md += `| ${k} | ${v} |\n`;
+md += `\n`;
+
+md += `## Molécules high-severity (${highSeverityDivergences.length} divergences sur ${highSeverityMolecules.length} molécules)\n\n`;
+md += `Conflits de puissance CBIP ≠ HUG sur des inducteurs/inhibiteurs cliniquement majeurs.\n`;
+md += `**À arbitrer manuellement avant ingestion v1.1.**\n\n`;
+md += `| Molécule | Type | Voie | Action proposée |\n|---|---|---|---|\n`;
+for (const d of highSeverityDivergences) {
+  md += `| ${d.nom} | ${d.type} | ${d.voie} | ${d.action} |\n`;
 }
+md += `\n`;
 
-if (divergencesInterSrc.length > 0) {
-  md += `## Divergences inter-sources (CBIP-GPT vs HUG-Opus)\n\n`;
-  for (const { name, diffs } of divergencesInterSrc.slice(0, 50)) {
-    md += `### ${name}\n\n`;
-    for (const d of diffs) {
-      if (d.cbip && d.hug) md += `- ${d.axis} ${d.voie} : CBIP=${d.cbip} · HUG=${d.hug}\n`;
-      else md += `- ${d.axis} ${d.voie} : ${d.source}${d.puissance ? ` (${d.puissance})` : ''}\n`;
-    }
-    md += `\n`;
-  }
-  if (divergencesInterSrc.length > 50) md += `_… et ${divergencesInterSrc.length - 50} de plus dans le rapport JSON._\n\n`;
+md += `## Candidats à ingestion v1.1 (échantillon — ${candidatsIngestion.length} total)\n\n`;
+md += `Molécules présentes dans CBIP/HUG mais absentes du JSON MétaboScope. À ingérer en v1.1 sous \`src/data/molecules/molecules_extension_cbip_hug.json\`, en respectant les invariants \`§9\` du \`CLAUDE.md\` (sources HUG/CBIP avec préfixes corrects, niveau de preuve \`IVH-O\`).\n\n`;
+const tri = candidatsIngestion.slice().sort((a, b) => {
+  const order = { 'élevé': 0, 'élevée': 0, 'moyen': 1, 'moyenne': 1, 'faible': 2 };
+  return (order[a.reliability] ?? 3) - (order[b.reliability] ?? 3);
+});
+for (const c of tri.slice(0, 60)) {
+  md += `- **${c.name}** — fiabilité : ${c.reliability ?? '?'} · sources : ${(c.sources ?? []).join(', ')}\n`;
 }
+if (tri.length > 60) md += `\n_… et ${tri.length - 60} de plus. Voir \`data_hug_cbip/metaboscope_audit_cbip_vs_hug_complete.json\` pour la liste exhaustive._\n`;
 
-md += `## Divergences sources vs JSON existants\n\n`;
-md += `Cas où une source institutionnelle (CBIP/HUG) cite une voie absente ou en rang différent du JSON.\n\n`;
-for (const { name, diffs } of divergencesJson.slice(0, 50)) {
-  md += `### ${name}\n\n`;
-  for (const d of diffs) md += `- ${d.axis} ${d.voie} : ${d.source}=oui · JSON=${d.jsonHas}\n`;
-  md += `\n`;
-}
-
-md += `## Enrichissements proposés (~${enrichissements.length} molécules)\n\n`;
-md += `Molécules présentes dans CBIP/HUG mais absentes du JSON MétaboScope. À ingérer en v1.1 sous \`molecules_extension_cbip_hug.json\`.\n\n`;
-for (const { name, sources: srcs, cbipInternalIssue } of enrichissements.slice(0, 100)) {
-  md += `- **${name}** (${srcs.join(', ')})${cbipInternalIssue ? ' ⚠️ divergence interne CBIP signalée' : ''}\n`;
-}
-if (enrichissements.length > 100) md += `\n_… et ${enrichissements.length - 100} de plus dans le rapport JSON._\n`;
-
-md += `\n## Corroborations (échantillon)\n\n`;
-md += `${corroborations.slice(0, 30).join(', ')}\n`;
-if (corroborations.length > 30) md += `\n_… et ${corroborations.length - 30} de plus._\n`;
+md += `\n## Recouvrement avec JSON MétaboScope existant\n\n`;
+md += `Molécules de l'audit déjà présentes dans le JSON MétaboScope. Pour ces molécules, considérer l'ajout des sources HUG/CBIP en multi-source (\`source: string[]\`) sur les cellules concordantes — voir \`§9.4\` de la spec.\n\n`;
+md += `${recouvrementJson.slice(0, 50).map(r => r.name).join(', ')}\n`;
+if (recouvrementJson.length > 50) md += `\n_… et ${recouvrementJson.length - 50} de plus._\n`;
 
 writeFileSync(outPath, md);
 writeFileSync(outPath.replace('.md', '.json'), JSON.stringify({
-  date, presentSources,
+  date,
   stats: {
-    corroborations: corroborations.length,
-    divergencesInterLLM: divergencesInterLLM.length,
-    divergencesInterSrc: divergencesInterSrc.length,
-    divergencesJson: divergencesJson.length,
-    enrichissements: enrichissements.length,
-    cbipInternalDiscrepancies: cbipInternalDiscrepancies.size,
+    cbip_molecules: counts.cbip_molecules,
+    hug_molecules: counts.hug_molecules,
+    union: counts.molecules_union,
+    recouvrement_audit_json: recouvrementJson.length,
+    candidats_ingestion: candidatsIngestion.length,
+    high_severity_divergences: highSeverityDivergences.length,
   },
-  details: {
-    corroborations, divergencesInterLLM, divergencesInterSrc, divergencesJson, enrichissements,
-  },
+  highSeverityDivergences,
+  candidatsIngestion: tri,
+  recouvrementJson,
 }, null, 2));
 
 console.log(`✓ Rapport écrit : ${outPath}`);
-console.log(`  Corroborations: ${corroborations.length} · Inter-sources: ${divergencesInterSrc.length} · vs JSON: ${divergencesJson.length} · Enrichissements: ${enrichissements.length}`);
+console.log(`  Recouvrement JSON: ${recouvrementJson.length} · Candidats v1.1: ${candidatsIngestion.length} · High-severity: ${highSeverityDivergences.length}`);
 ```
 
 - [ ] **Step 2 : Ajouter le script npm**

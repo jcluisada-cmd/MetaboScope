@@ -341,22 +341,29 @@ Pour la suite : voir §16 — chantier post-brainstorming, plan d'implémentatio
   - 22 tâches sur 7 sessions, **Approche B atomique**
   - Chaque tâche = un commit atomique (test FAIL → implement → test PASS → commit), reprenable cold
   - Estimation : ~14-20h de travail focused
-- **Sources externes ingérées** (à la racine du repo, dans `.gitignore`) :
-  - `hug_2020_opus.json` — extraction Claude Opus du PDF HUG 2020 (245 mol., qualité élevée, rang substrat + métabolite_actif)
-  - `cbip_gpt.json` — extraction GPT du HTML CBIP (472 mol., couverture étendue 2024+, sans rang substrat)
-  - `CBIP_interactions_V3_audit.json` — audit interne GPT (45 incohérences CBIP à dédupliquer/arbitrer)
+- **Sources externes regroupées dans `data_hug_cbip/`** (en `.gitignore`, reproductibles) :
+  - `data_hug_cbip/hug_2020_opus.json` — extraction Claude Opus du PDF HUG 2020 (245 mol., qualité élevée, rang substrat + métabolite_actif)
+  - `data_hug_cbip/cbip_gpt.json` — extraction GPT du HTML CBIP (472 mol., couverture étendue 2024+, sans rang substrat)
+  - `data_hug_cbip/CBIP_interactions_V3_audit.json` — audit interne GPT (45 incohérences CBIP à dédupliquer/arbitrer)
+  - `data_hug_cbip/Doc HUG 2020.pdf` + `data_hug_cbip/CBIP _ Interactions des médicaments.html` — sources brutes originales
+- **Audit comparatif CBIP × HUG pré-généré** (rend la T21 quasi-triviale — consommation directe au lieu de recalcul) :
+  - `data_hug_cbip/metaboscope_audit_cbip_vs_hug_summary.json` — 508 mol union, 27 high-severity à arbitrer manuellement
+  - `data_hug_cbip/metaboscope_audit_cbip_vs_hug_divergences.csv` — 1194 lignes, prêtes à filtrer
+  - `data_hug_cbip/metaboscope_audit_cbip_vs_hug_complete.json` — données fusionnées par molécule (1.7 MB)
 
 ### Pour reprendre l'implémentation à la prochaine session
 
-**Option recommandée (subagent-driven)** :
+> **🚀 TRIGGER EN LANGAGE NATUREL — IMPORTANT** : si JC dit *« lance les subagents »*, *« lance le plan »*, *« attaque l'implémentation »*, *« passe à l'exécution »* ou tout équivalent, **exécute automatiquement la commande ci-dessous** sans demander de confirmation supplémentaire. JC n'a pas à retenir la commande exacte.
+
+**Commande à exécuter** (subagent-driven, recommandé) :
 
 ```
 /superpowers:subagent-driven-development docs/superpowers/plans/2026-04-27-metaboscope-modules.md
 ```
 
-Le skill dispatchera un sous-agent par tâche T1 → T22 avec checkpoint review entre chacune. Tu peux interrompre à n'importe quel moment, le plan est conçu pour reprendre cold.
+Le skill dispatchera un sous-agent par tâche T1 → T22 avec checkpoint review entre chacune. JC peut interrompre à n'importe quel moment, le plan est conçu pour reprendre cold.
 
-**Option alternative (inline)** :
+**Variante (inline, batch)** : si JC dit *« lance en mode inline »* ou *« inline »* :
 
 ```
 /superpowers:executing-plans docs/superpowers/plans/2026-04-27-metaboscope-modules.md
@@ -364,7 +371,7 @@ Le skill dispatchera un sous-agent par tâche T1 → T22 avec checkpoint review 
 
 Exécution batch dans la session courante avec checkpoints.
 
-### Ordre d'attaque recommandé
+### Ordre d'attaque par défaut (Approche B atomique pure — sécurité d'abord)
 
 | Session | Tâches | Description | Effort |
 |---|---|---|---|
@@ -376,7 +383,53 @@ Exécution batch dans la session courante avec checkpoints.
 | 6 | T19 | AtlasPage + helper `buildAtlasIndex()` | 1-2h |
 | 7 | T20-T22 | T20 OPTIONNELLE (parser cheerio CBIP) + T21 compare-sources + acceptation finale | 2-3h |
 
-**Démarrer par Session 1 (T1)** : `scripts/validate-molecules.mjs` — filet de sécurité avant toute UI.
+### 🎨 Chemin court "UI visible le plus vite possible" (alternative)
+
+> Si JC dit *« je veux voir une UI rapidement »*, *« montre-moi un truc qui tourne »*, *« vite un visuel »* ou équivalent — **utiliser cet ordre alternatif**, qui retarde les tests à la fin pour produire du rendu navigable au plus tôt :
+
+**Sprint 1 — Premier UI navigable (~3-4h)** :
+- T4 `utils/labels.ts` (mapping codes PD + sources + couleurs)
+- T5 `Badge` (composant visible immédiatement)
+- T6 `Accordion`
+- T7 `AutoComplete` (input recherche fonctionnel)
+- T8 `SourceLink` + `EmptyState`
+- T13 `DisclaimerContext` + `DisclaimerModal` + `DisclaimerGate` (sinon l'app reste bloquée)
+- T14 `CartContext` (sinon crash sur `useCart`)
+- T17 abrégé : `App.tsx` + `Layout.tsx` 3 onglets + suppression `SubstancesPage` (avec `MoleculePage`/`AtlasPage` en stubs minimaux)
+- T15 `SearchPage` (avec autocomplete fonctionnel, mais le clic peut juste ouvrir un placeholder pour l'instant)
+
+→ **Résultat** : modale Disclaimer → page d'accueil → onglet Recherche avec autocomplete + cartes-résultat sélectionnables → nav 3 onglets fonctionnelle.
+
+**Sprint 2 — Fiches consultables (~3-4h)** :
+- T10 `SummaryHeader` (bandeau résumé fonctionnel)
+- T11 les 11 sections accordéon (`SectionPhase1Cyp` à `SectionSources`)
+- T12 `MoleculeCard` (assemblage)
+- T16 `MoleculePage` (route `/search/:id`)
+
+→ **Résultat** : clic sur résultat → fiche détaillée avec accordéons + bouton "Ajouter au comparateur" fonctionnel.
+
+**Sprint 3 — Module 2 visible (~2h)** :
+- T18 `InteractionPage` refactor complet
+
+→ **Résultat** : vérificateur d'interactions opérationnel.
+
+**Sprint 4 — Atlas (~1-2h)** :
+- T19 `AtlasPage` + `buildAtlasIndex()`
+
+→ **Résultat** : tous les 3 modules visibles et connectés.
+
+**Sprint 5 — Filet de sécurité (~2h, en dette technique short-term)** :
+- T1 script validation JSON
+- T2 tests data
+- T3 tests scoring
+- T9 mise à jour types `source: string | string[]`
+
+**Sprint 6 — Multi-sources (~1h grâce à l'audit pré-généré)** :
+- T20 (skip — extraction GPT déjà faite)
+- T21 wrapper consommant `data_hug_cbip/metaboscope_audit_cbip_vs_hug_*` → rapport markdown
+- T22 acceptation finale (build prod + parcours bout en bout)
+
+**⚠️ Trade-off du chemin court** : pendant les Sprints 1-4, les tests `tests/scoring.test.ts` n'existent pas encore. Si un bug subtil dans `scoreQT()` se cache, il sera découvert via l'UI plutôt que par un test. C'est acceptable pour un solo dev qui veut voir tourner vite, mais le Sprint 5 n'est **pas** négociable — il doit suivre les Sprints 1-4 sans report.
 
 ### Notes techniques importantes pour la prochaine session
 
