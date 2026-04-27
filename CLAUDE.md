@@ -1,5 +1,5 @@
 # CLAUDE.md — MetaboScope
-> **Lis ce fichier en entier avant toute modification.** Dernière mise à jour : 2026-04-27.
+> **Lis ce fichier en entier avant toute modification.** Dernière mise à jour : 2026-04-27 (post-brainstorming v1).
 
 ---
 
@@ -8,12 +8,16 @@
 À chaque ouverture de session Claude Code dans ce repo, **lire ces fichiers dans l'ordre suivant** avant toute action :
 
 1. **`CLAUDE.md`** *(ce fichier)* — identité du projet, stack, règles qualité, état d'avancement, reprise.
-2. **`DATA_SCHEMA.md`** — schéma JSON v2 normatif des molécules (obligatoire avant toute modif de données).
-3. **`INSTRUCTIONS_PROJET_METABOSCOPE.md`** — contexte clinique étendu, cibles utilisateur, hiérarchie des sources, méthodologie de production des JSON. Lecture recommandée pour toute session "données" ou "ajout molécule".
-4. **`SETUP.md`** — référence de scaffolding initial (déjà appliqué). À consulter si on doit re-scaffolder ou reproduire la config sur un autre poste.
-5. **JSON molécules concernés** dans `src/data/molecules/` — *avant* toute réponse sur une molécule précise.
+2. **`docs/superpowers/specs/2026-04-27-metaboscope-modules-design.md`** — spec v1 validé (architecture, 3 modules, multi-sources). **À lire avant le plan.**
+3. **`docs/superpowers/plans/2026-04-27-metaboscope-modules.md`** — plan d'implémentation 22 tâches sur 7 sessions, prêt à exécuter.
+4. **`DATA_SCHEMA.md`** — schéma JSON v2 normatif des molécules (obligatoire avant toute modif de données).
+5. **`INSTRUCTIONS_PROJET_METABOSCOPE.md`** — contexte clinique étendu, cibles utilisateur, hiérarchie des sources, méthodologie de production des JSON. Lecture recommandée pour toute session "données" ou "ajout molécule".
+6. **`SETUP.md`** — référence de scaffolding initial (déjà appliqué). À consulter si on doit re-scaffolder ou reproduire la config sur un autre poste.
+7. **JSON molécules concernés** dans `src/data/molecules/` — *avant* toute réponse sur une molécule précise.
 
 > Règle : ne **jamais** modifier `src/data/molecules/*.json` sans `git diff` préalable et validation contre le schéma.
+
+> **Reprise rapide** : si le but est d'attaquer l'implémentation, sauter directement à §16 ci-dessous.
 
 ---
 
@@ -286,39 +290,14 @@ npm run validate:molecules
 
 ---
 
-## 13. Reprise — TODO prioritaire
+## 13. Reprise (HISTORIQUE — superseded par §16)
 
-Au démarrage de la prochaine session, attaquer dans cet ordre :
+> **Cette section est conservée à titre historique.** Le brainstorming du 2026-04-27 a remplacé cette TODO ad hoc par un plan d'implémentation complet : voir §16. La TODO ci-dessous reflète l'état avant brainstorming et est désormais obsolète :
+> - L'organisation en *« Modules 1/2/3 »* a évolué vers **3 onglets** (Recherche/Fiche, Interactions, Atlas) — onglet *Substances* supprimé, médicaments + drogues + NPS unifiés dans la recherche.
+> - Le périmètre v1 a été cadré (sans saisie de génotype, sans schéma visuel, ingestion HUG/CBIP en v1.1).
+> - L'ordre d'implémentation a été redessiné en **Approche B atomique** (briques avant pages).
 
-1. **Module 1 — Recherche + MoleculeCard** (`src/pages/SearchPage.tsx`, `src/components/MoleculeCard.tsx`)
-   - Champ autocomplete (debounce 150 ms) consommant `searchMolecules()`
-   - `MoleculeCard` : sections phase1 CYP / phase1 non-CYP / phase2 / transporteurs / inhibiteur / inducteur / metabolite actif / pharmacogénétique / interactions spécifiques / alertes PD
-   - Sources cliquables : `PMID:1234567` → `https://pubmed.ncbi.nlm.nih.gov/1234567/` ; `DOI:...` → `https://doi.org/...`
-   - Badge "Zone grise" ambre par cellule où `zone_grise: true` (sur PGx en particulier)
-   - Alertes PD = badges colorés (rouge `QT-KR`/`CI-*`/`teratogene`, ambre QT-PR/QT-CR/séro/ACB-2/3, jaune QT-SR/sero-faible/ACB-1, neutre autres)
-   - Disclaimer compact en pied de fiche
-
-2. **Module 2 — Vérificateur de co-prescription** (`src/pages/InteractionPage.tsx`)
-   - Sélecteur multi-molécules (2-6) — réutilise l'autocomplete du Module 1
-   - Cartes résultats : QT cumulé, séro, resp triade, ACB, seuil-ep — chaque carte affiche `severity` + `rationale` + détail par molécule
-   - Section "Paires PK" depuis `detectPkPairs()`
-   - Section "Interactions documentées" depuis `findDocumentedInteractions()`
-   - Optionnel : champ génotype (CYP2D6 / CYP2C19 / CYP2B6) → `crossPgxWithGenotype()`
-
-3. **Module 3 — Substances** (enrichir `src/pages/SubstancesPage.tsx`)
-   - Réutiliser `MoleculeCard` (clic sur item → détail)
-   - Badge "Données évolutives" sur les classes contenant `NPS|cathinone|nitazène`
-
-4. **Écran first-use disclaimer**
-   - Composant `<DisclaimerGate>` qui bloque l'app au premier lancement, accepte un clic "J'ai compris", persiste un flag `localStorage` `disclaimer_accepted` (✅ flag UI, pas de donnée patient)
-
-5. **Tests smoke**
-   - `tests/data.test.ts` : chargement des 5 JSON, unicité des `id`, `interactions_specifiques` jamais vide, `sources_principales` ne contient pas `"ND"`
-   - `tests/scoring.test.ts` : QT cumulé sur jeux de test (KR+PR=5 → rouge, 2×KR → rouge, PR+CR=3 → rouge, CR+SR=2 → ambre)
-   - `tests/MoleculeCard.test.tsx` : render sans crash avec une molécule mockée
-
-6. **Script de validation JSON**
-   - `scripts/validate-molecules.js` (mentionné dans `DATA_SCHEMA.md`) : champs obligatoires, format sources, unicité `id`, pas de `ND` dans `sources_principales`
+L'ancienne TODO était : Module 1 → Module 2 → Module 3 stub → Disclaimer → tests → script validation. **Désormais : suivre le plan §16.**
 
 ---
 
@@ -341,4 +320,74 @@ npm install            # si node_modules absent
 npm run dev            # http://localhost:5173
 ```
 
-Pour la suite : voir §13 — la prochaine tâche est l'implémentation du Module 1.
+Pour la suite : voir §16 — chantier post-brainstorming, plan d'implémentation 22 tâches.
+
+---
+
+## 16. Chantier post-brainstorming v1 (état au 2026-04-27)
+
+### Ce qui a été produit pendant la session brainstorming du 2026-04-27
+
+- **Spec validé** : `docs/superpowers/specs/2026-04-27-metaboscope-modules-design.md` (commit `a43b2c2`)
+  - 3 onglets (Recherche/Fiche, Interactions, Atlas) ; SubstancesPage supprimée
+  - Index unifié médicaments + drogues + NPS
+  - Fiche : bandeau résumé fixe + 11 sections accordéon pliées par défaut
+  - Module 2 sans génotype patient en v1 (`crossPgxWithGenotype` reste sur l'étagère)
+  - Atlas dynamique CYP / UGT / Transporteurs (calcul côté client depuis `ALL_MOLECULES`)
+  - DisclaimerGate au premier lancement (versionné via constante `DISCLAIMER_VERSION`)
+  - Schéma v2 étendu : `source: string | string[]` (multi-sourçage cellule par cellule)
+  - Vocabulaire sources étendu : `HUG:`, `CBIP:` (consensus expert institutionnel = `IVH-O`, pas zone grise)
+- **Plan d'implémentation** : `docs/superpowers/plans/2026-04-27-metaboscope-modules.md` (commit `9f2470b`)
+  - 22 tâches sur 7 sessions, **Approche B atomique**
+  - Chaque tâche = un commit atomique (test FAIL → implement → test PASS → commit), reprenable cold
+  - Estimation : ~14-20h de travail focused
+- **Sources externes ingérées** (à la racine du repo, dans `.gitignore`) :
+  - `hug_2020_opus.json` — extraction Claude Opus du PDF HUG 2020 (245 mol., qualité élevée, rang substrat + métabolite_actif)
+  - `cbip_gpt.json` — extraction GPT du HTML CBIP (472 mol., couverture étendue 2024+, sans rang substrat)
+  - `CBIP_interactions_V3_audit.json` — audit interne GPT (45 incohérences CBIP à dédupliquer/arbitrer)
+
+### Pour reprendre l'implémentation à la prochaine session
+
+**Option recommandée (subagent-driven)** :
+
+```
+/superpowers:subagent-driven-development docs/superpowers/plans/2026-04-27-metaboscope-modules.md
+```
+
+Le skill dispatchera un sous-agent par tâche T1 → T22 avec checkpoint review entre chacune. Tu peux interrompre à n'importe quel moment, le plan est conçu pour reprendre cold.
+
+**Option alternative (inline)** :
+
+```
+/superpowers:executing-plans docs/superpowers/plans/2026-04-27-metaboscope-modules.md
+```
+
+Exécution batch dans la session courante avec checkpoints.
+
+### Ordre d'attaque recommandé
+
+| Session | Tâches | Description | Effort |
+|---|---|---|---|
+| 1 | T1-T6 | Filet sécurité (script validation + tests data + tests scoring) + briques utils + Badge + Accordion | 2-3h |
+| 2 | T7-T9 | AutoComplete + SourceLink + EmptyState + extension types `source: string | string[]` | 1-2h |
+| 3 | T10-T12 | SummaryHeader + 11 sections accordéon + MoleculeCard + tests smoke | 3-4h |
+| 4 | T13-T17 | Disclaimer (Context+Gate+Modal) + Cart Context + SearchPage + MoleculePage + routing | 3-4h |
+| 5 | T18 | InteractionPage refactor (panier + 5 cartes PD + paires PK + PGx rappel) | 2h |
+| 6 | T19 | AtlasPage + helper `buildAtlasIndex()` | 1-2h |
+| 7 | T20-T22 | T20 OPTIONNELLE (parser cheerio CBIP) + T21 compare-sources + acceptation finale | 2-3h |
+
+**Démarrer par Session 1 (T1)** : `scripts/validate-molecules.mjs` — filet de sécurité avant toute UI.
+
+### Notes techniques importantes pour la prochaine session
+
+- **`hug_2020_gpt.json` n'a pas été produit** (un seul LLM extracteur sur HUG, pas de cross-validation inter-LLM possible). Le script T21 `compare-sources.mjs` est robuste à l'absence et tournera avec les sources disponibles.
+- **CBIP est plus exhaustif que HUG en volume** (472 vs 245 mol.) mais sans rang substrat (limitation du source CBIP). Pour le rang majeur/mineur → privilégier HUG-Opus.
+- **L'audit V3 CBIP doit être consommé en pré-filtrage** dans le script T21 — il signale 45 divergences internes au CBIP source (déduplications par graphie + incohérences table CYP ≠ pivot). Le script T21 actuel intègre ce traitement.
+- **Helpers métier déjà prêts** : `src/utils/scoring.ts` (5 scores PD + paires PK), `src/utils/pgx.ts`, `src/data/index.ts` (`searchMolecules`, `ALL_MOLECULES`, `MOLECULES_BY_ID`). Le plan les consomme sans les modifier.
+- **Pas de hook git pre-commit ni CI en v1** — décision YAGNI. À ajouter en v1.1 si besoin.
+
+### Référence wiki-brain
+
+Pages associées dans `C:/Users/jclui/Documents/ObsidianVaults/wiki-brain/wiki/` :
+- `[[MetaboScope architecture v1]]` — synthèse architecturale durable + évaluation qualité sources
+- `[[MoE multi-LLM extraction]]` — pattern méthodologique réutilisable

@@ -56,3 +56,16 @@ workbox-*.js
 
 # Remember skill — état local de session (ne pas committer)
 .remember/
+
+# Sources externes (reproductibles — voir docs/superpowers/specs/.../§9 et plan/T20-T21)
+# Régénérables via prompts LLM (Opus pour HUG, GPT pour CBIP) ou parser cheerio (T20)
+hug_2020_opus.json
+hug_2020_gpt.json
+cbip_gpt.json
+cbip_2024.json
+CBIP_interactions_V3_audit.json
+CBIP _ Interactions des médicaments.html
+CBIP _ Interactions des médicaments_files/
+
+# Audits MoE générés (régénérables via npm run compare:sources)
+docs/audits/

@@ -599,9 +599,19 @@ HUG:pharmacoclin_dynamic           ← future ressource en ligne (si export réc
 
 Niveau de preuve par défaut pour HUG / CBIP : `IVH-O` (consensus expert institutionnel — pas zone grise).
 
-### 9.5 Prompt à utiliser pour Gemini Pro 2.5 (extraction HUG)
+### 9.5 Sources externes — état au 2026-04-27 (post-brainstorming)
 
-Sauvegardé dans `docs/prompts/gemini-extract-hug-2020.md` (à créer en début d'implémentation). Voir conversation brainstorming pour le prompt complet.
+Les fichiers d'extraction sont arrivés avant l'implémentation. Présents à la racine du repo (en `.gitignore`) :
+
+| Fichier | Volume | Méthode | Qualité observée |
+|---|---|---|---|
+| `hug_2020_opus.json` | 245 mol. | Extraction multimodale Claude Opus 4.7 sur ZIP de 2 JPEG (PDF HUG d'origine) | Élevée — rang substrat (majeure/mineure) + flag `metabolite_actif` (le `!`) capturé correctement |
+| `cbip_gpt.json` | 472 mol. | Extraction GPT du HTML CBIP | Élevée — couverture étendue 2024+, condition sémantique préservée (codéine prodrogue), pas de rang substrat (limitation source) |
+| `CBIP_interactions_V3_audit.json` | 12 KB | Auto-audit GPT du CBIP | Très utile — révèle 45 incohérences internes au CBIP source (graphies dupliquées + table CYP ≠ pivot) |
+
+**Pas de `hug_2020_gpt.json`** → la cross-validation inter-LLM sur HUG n'a pas eu lieu. Le script `compare-sources.mjs` (T21) tourne avec les sources disponibles ; si une 2ᵉ extraction HUG arrive un jour, il la consommera automatiquement.
+
+Le prompt initial pour Gemini Pro 2.5 (variante 1) reste pertinent en backup si une 2ᵉ extraction est souhaitée. Voir conversation brainstorming.
 
 ---
 
