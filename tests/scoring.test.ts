@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   scoreQT, scoreSero, scoreResp, scoreAcb, scoreSeuilEp,
-  detectPkPairs, findDocumentedInteractions,
+  detectPkPairs,
 } from '../src/utils/scoring';
 import type { Molecule } from '../src/types/molecule';
 
