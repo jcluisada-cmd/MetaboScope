@@ -12,6 +12,20 @@
 
 ---
 
+## État d'exécution (mise à jour 2026-04-28)
+
+| Tâche | Status | Commits | Note |
+|---|---|---|---|
+| **T1** — Script validation molécules | ✅ DONE | `50a0824`, `a4f396c`, `1370a3b`, `0ed3bfb`, `8bddc90` | Cascade C : extension vocabulaire + 107 corrections JSON. 76 molécules, exit 0. |
+| **T2** — Tests runtime data | ✅ DONE | `0fbef30` | 6 tests PASS verbatim |
+| **T3** — Tests scoring | ✅ DONE | `5b5a669`, `8a12a59` | 13 tests PASS. Décision JC option B : doc §7 alignée sur helper (paire BZD+opi=red FDA boxed warning, 4 niveaux ok/info/amber/red) |
+| **T4-T22** | ⏸ pending | — | À reprendre via `lance les subagents` (cf. CLAUDE.md §16) |
+
+**Branche d'implémentation :** `feat/v1-implementation` (poussée sur `origin`).
+**Reprise** : `git checkout feat/v1-implementation && git pull && npm install`, puis trigger naturel *« lance les subagents »* qui reprendra à T4.
+
+---
+
 ## Cartographie des fichiers
 
 ### Créés (delta sur l'existant)
@@ -71,7 +85,7 @@
 - Create: `scripts/validate-molecules.mjs`
 - Modify: `package.json` (ajout script)
 
-- [ ] **Step 1 : Créer le script de validation**
+- [x] **Step 1 : Créer le script de validation**
 
 ```javascript
 // scripts/validate-molecules.mjs
@@ -157,7 +171,7 @@ if (errors.length === 0) {
 }
 ```
 
-- [ ] **Step 2 : Ajouter le script npm**
+- [x] **Step 2 : Ajouter le script npm**
 
 Modifier `package.json` section `scripts` (ajouter cette ligne, garder les autres) :
 
@@ -165,16 +179,16 @@ Modifier `package.json` section `scripts` (ajouter cette ligne, garder les autre
 "validate:molecules": "node scripts/validate-molecules.mjs"
 ```
 
-- [ ] **Step 3 : Exécuter et vérifier**
+- [x] **Step 3 : Exécuter et vérifier**
 
 Run : `npm run validate:molecules`
 Expected : `Validation : 77 molécules dans 5 fichiers` + `✓ Tous les invariants respectés` (si les JSON existants sont propres) OU une liste d'erreurs précises à corriger avant d'aller plus loin.
 
-- [ ] **Step 4 : Si erreurs détectées, les corriger sur les JSON**
+- [x] **Step 4 : Si erreurs détectées, les corriger sur les JSON**
 
 Toute erreur signale un défaut à corriger dans les JSON eux-mêmes (`src/data/molecules/*.json`), pas dans le script. Re-exécuter `npm run validate:molecules` jusqu'à exit code 0.
 
-- [ ] **Step 5 : Commit**
+- [x] **Step 5 : Commit**
 
 ```bash
 git add scripts/validate-molecules.mjs package.json
@@ -188,7 +202,7 @@ git commit -m "feat(scripts): script de validation des invariants JSON molécule
 **Files:**
 - Create: `tests/data.test.ts`
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```typescript
 // tests/data.test.ts
@@ -233,12 +247,12 @@ describe('Base de données molécules', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer les tests**
+- [x] **Step 2 : Lancer les tests**
 
 Run : `npm run test -- tests/data.test.ts`
 Expected : 6 tests PASS.
 
-- [ ] **Step 3 : Commit**
+- [x] **Step 3 : Commit**
 
 ```bash
 git add tests/data.test.ts
@@ -252,7 +266,7 @@ git commit -m "test(data): tests runtime des invariants molécules"
 **Files:**
 - Create: `tests/scoring.test.ts`
 
-- [ ] **Step 1 : Écrire les tests des 5 scores PD**
+- [x] **Step 1 : Écrire les tests des 5 scores PD**
 
 ```typescript
 // tests/scoring.test.ts
@@ -408,12 +422,12 @@ describe('detectPkPairs', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer les tests**
+- [x] **Step 2 : Lancer les tests**
 
 Run : `npm run test -- tests/scoring.test.ts`
 Expected : tous PASS si les helpers `scoring.ts` respectent les seuils du `CLAUDE.md §7`. Si un test FAIL, c'est que le helper a un bug à corriger (rare — les helpers sont déjà écrits) OU que les seuils diffèrent : aligner alors le test sur le comportement réel du helper, en signalant la divergence dans le commit.
 
-- [ ] **Step 3 : Commit**
+- [x] **Step 3 : Commit**
 
 ```bash
 git add tests/scoring.test.ts

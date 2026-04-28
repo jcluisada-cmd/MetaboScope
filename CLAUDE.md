@@ -1,5 +1,5 @@
 # CLAUDE.md — MetaboScope
-> **Lis ce fichier en entier avant toute modification.** Dernière mise à jour : 2026-04-27 (post-brainstorming v1).
+> **Lis ce fichier en entier avant toute modification.** Dernière mise à jour : 2026-04-28 (T1-T3 livrées, filet de sécurité opérationnel).
 
 ---
 
@@ -110,7 +110,7 @@ MetaboScope/
 
 ---
 
-## 5. État de l'application — 2026-04-27
+## 5. État de l'application — 2026-04-28
 
 Build production : ✅ `npm run build` → `dist/` 334 KiB JS gzip 87 KiB · CSS 10 KiB · SW généré · 10 entrées précachées (~342 KiB).
 
@@ -119,17 +119,21 @@ Build production : ✅ `npm run build` → `dist/` 334 KiB JS gzip 87 KiB · CSS
 | Scaffold Vite + React + TS + Tailwind v3 | ✅ | `npm run build` OK |
 | PWA (vite-plugin-pwa, Workbox) | ✅ | manifest + SW générés ; CacheFirst sur `/molecules/*.json` |
 | Icônes PWA (SVG `any maskable`) | ✅ | `public/icons/icon.svg` + `public/favicon.svg` |
-| Types TypeScript schéma v2 | ✅ | `src/types/molecule.ts` |
+| Types TypeScript schéma v2 | ✅ | `src/types/molecule.ts` (extension `source: string \| string[]` planifiée T9) |
 | Index de données + recherche | ✅ | `searchMolecules()`, normalisation accents, tri exact > préfixe DCI > préfixe synonyme > contient |
-| Helpers scoring PD | ✅ | QT (KR=3 PR=2 CR=1 SR=1, rouge si ≥3 ou 2 KR), séro, resp triade, ACB (≥3 ambre / ≥6 rouge), seuil-ep |
+| Helpers scoring PD | ✅ | QT, séro, resp (paire BZD+opi=red FDA 2016), ACB, seuil-ep — 4 niveaux ok/info/amber/red |
 | Helpers PGx | ✅ | match phénotype génotype-utilisateur ↔ guideline |
 | Layout mobile-first + nav + disclaimer + offline | ✅ | navbar bottom mobile / horizontale desktop |
-| **Module 1 — Recherche + MoleculeCard** | ❌ | UI à construire (helper `searchMolecules` prêt) |
-| **Module 2 — Vérificateur co-prescription** | ❌ | UI à construire (tous les helpers de scoring prêts) |
-| Module 3 — Substances | ⚠️ | Stub : liste plate par filtre de classe — fiche détaillée à venir |
-| First-use disclaimer screen (localStorage flag) | ❌ | À implémenter |
-| Tests smoke (MoleculeCard, scoring, data) | ❌ | À écrire |
+| **Filet de sécurité (scripts/validate-molecules + tests data + tests scoring)** | ✅ | T1-T3 (2026-04-28) — exit 0 sur 76 molécules, 6+13 tests PASS |
+| **Headers Cloudflare Pages PWA** | ✅ | `public/_headers` : no-cache sur `index.html`/`sw.js`, immutable sur `assets/*` |
+| **Module 1 — Recherche + MoleculeCard** | ❌ | UI à construire (helper `searchMolecules` prêt) — T10-T16 |
+| **Module 2 — Vérificateur co-prescription** | ❌ | UI à construire (helpers prêts) — T18 |
+| Module 3 — Atlas (renomée Substances v0) | ❌ | T19 — onglet Atlas dynamique CYP/UGT/Transporteurs |
+| First-use disclaimer screen (localStorage flag) | ❌ | T13 |
+| Briques UI atomiques (Badge, Accordion, AutoComplete, SourceLink, EmptyState) | ❌ | T5-T8 |
+| Tests smoke (MoleculeCard) | ❌ | À écrire dans T12 |
 | Bannière offline | ✅ | `OfflineBanner.tsx` |
+| **Branche d'implémentation** | `feat/v1-implementation` | poussée sur `origin`, prête pour reprise multi-poste |
 
 ---
 
@@ -352,7 +356,42 @@ Pour la suite : voir §16 — chantier post-brainstorming, plan d'implémentatio
 
 ---
 
-## 16. Chantier post-brainstorming v1 (état au 2026-04-27)
+## 16. Chantier post-brainstorming v1 (état au 2026-04-28)
+
+### Avancement (2026-04-28)
+
+| Session | Tâches | Status | Commits clés |
+|---|---|---|---|
+| **Session 1** (T1-T6) | Filet sécurité + briques utils | 🟡 partiellement (T1-T3 ✅, T4-T6 pending) | `50a0824`→`8a12a59` |
+| Session 2 (T7-T9) | Briques UI restantes + types | ⏸ pending | — |
+| Session 3 (T10-T12) | MoleculeCard | ⏸ pending | — |
+| Session 4 (T13-T17) | Contexts + Module 1 | ⏸ pending | — |
+| Session 5 (T18) | Module 2 Vérificateur | ⏸ pending | — |
+| Session 6 (T19) | Atlas | ⏸ pending | — |
+| Session 7 (T20-T22) | Multi-sources HUG/CBIP + acceptation | ⏸ pending | — |
+
+**Décisions cliniques cristallisées sessions T1-T3 :**
+- **Vocabulaire codes PD étendu** de 22 → ~70 codes ASCII pur (cf. §6 et `scripts/validate-molecules.mjs`). Cascade de migration appliquée à 76 molécules sur 5 fichiers JSON (107 transformations) sans perte clinique.
+- **Préfixes sources étendus** : `PMC:`, `NBK:`, `EMCDDA:` rejoignent les préfixes du plan.
+- **Sources internes LLM bannies** : `Gemini DR X`, `Plan_de_recherche_*`, `Mise_à_jour_*`, `Rapport d'Expertise *`. La règle est désormais : si pas de préfixe sourçable → `zone_grise: true` au niveau cellule, JAMAIS d'invention.
+- **Paire BZD + opioïde = red** (et non amber comme une lecture rapide de §7 le suggérait avant). Cohérent avec FDA boxed warning 2016 (étendu 2019 aux gabapentinoïdes). §7 mis à jour pour expliciter.
+- **4 niveaux de sévérité** (`ok`/`info`/`amber`/`red`) confirmés et documentés. Niveau `info` permet d'afficher un contributeur faible isolé sans déclencher une alerte disproportionnée.
+
+### Reprise multi-poste
+
+Si la session reprend sur un autre PC :
+
+```bash
+git clone https://github.com/jcluisada-cmd/MetaboScope.git
+cd MetaboScope
+git checkout feat/v1-implementation
+git pull
+npm install
+npm run validate:molecules    # doit afficher "✓ Tous les invariants respectés"
+npm run test                  # 19 tests doivent PASS (6 data + 13 scoring)
+```
+
+Puis trigger naturel **« lance les subagents »** → reprend automatiquement à T4 (`utils/labels.ts`).
 
 ### Ce qui a été produit pendant la session brainstorming du 2026-04-27
 
