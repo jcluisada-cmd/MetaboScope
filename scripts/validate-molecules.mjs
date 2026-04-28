@@ -1,4 +1,11 @@
 // scripts/validate-molecules.mjs
+//
+// Vocabulaire schéma v2 (post-cascade T1 du 2026-04-28) :
+// - SOURCE_PREFIX accepte les préfixes documentés dans CLAUDE.md §9 + extensions
+//   PMC/NBK/EMCDDA validées sessions 1-5
+// - PD_CODES couvre les 22 codes du plan §6 + ~40 codes additionnels validés
+//   cliniquement (antipsychotiques, anticonvulsivants, BZD, divers)
+// - Convention codes : kebab-case ASCII pur, pas de diacritiques
 import { readFileSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -6,19 +13,62 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const MOLECULES_DIR = join(__dirname, '..', 'src', 'data', 'molecules');
 
-const SOURCE_PREFIX = /^(PMID|DOI|FDA|EMA|ANSM|CredibleMeds|CPIC|DPWG|StatPearls|HUG|CBIP):/;
+const SOURCE_PREFIX = /^(PMID|DOI|FDA|EMA|ANSM|CredibleMeds|CPIC|DPWG|StatPearls|HUG|CBIP|PMC|NBK|EMCDDA):/;
 const DATE_FORMAT = /^\d{4}-\d{2}$/;
 const PD_CODES = new Set([
+  // QT (plan §6)
   'QT-KR', 'QT-PR', 'QT-CR', 'QT-SR',
+  // Sérotoninergique (plan §6)
   'sero', 'sero-faible', 'sero-modere',
+  // Respiration (plan §6)
   'resp',
+  // ACB cumul anticholinergique (plan §6)
   'ACB-1', 'ACB-2', 'ACB-3',
+  // Seuil épileptogène (plan §6)
   'seuil-ep', 'seuil-ep-sevrage',
-  'hepatotox', 'nephrotox', 'myocardite',
-  'CI-IMAO', 'CI-fluvoxamine', 'CI-sildenafil', 'CI-grossesse',
-  'teratogene',
-  'SJS-Lyell-HLA-B1502', 'DRESS-HLA-A3101',
-  'fenetre-etroite', 'mesusage-documented', 'dependance-mu-opioide',
+  // Toxicités d'organe (plan §6 + extension)
+  'hepatotox', 'hepatotox-POLG',
+  'nephrotox',
+  'myocardite',
+  // Contre-indications absolues (plan §6 + extension)
+  'CI-IMAO', 'CI-fluvoxamine', 'CI-sildenafil', 'CI-grossesse', 'CI-alcool',
+  // Tératogénicité (plan §6 + phénotypes spécifiques)
+  'teratogene', 'teratogene-Ebstein', 'teratogene-hydantoine',
+  // Hypersensibilité grave (plan §6 + extension)
+  'SJS', 'SJS-Lyell-HLA-B1502',
+  'DRESS', 'DRESS-HLA-A3101',
+  'SMN',
+  // Mésusage / dépendance (plan §6 + extension)
+  'fenetre-etroite',
+  'mesusage-documented',
+  'dependance', 'dependance-documented', 'dependance-mu-opioide',
+  // Antipsychotiques (extension sessions 1-5)
+  'agranulocytose', 'akathisie', 'aggressivite-boxed-warning',
+  'sedation', 'sedation-profonde',
+  'sialorrhee', 'bronchospasme-voie-inhalee',
+  'hypotension-orthostatique',
+  'metabolique', 'metabolique-prise-poids', 'diabete',
+  'hyperprolactinemie',
+  'thyroide-hypo',
+  'SEP',
+  'impulsivite', 'idees-suicidaires',
+  // Anticonvulsivants (extension sessions 1-5)
+  'hyponatremie-SIADH',
+  'glaucome-aigu', 'glaucome-angle-ferme',
+  'lithiase-renale', 'acidose-metabolique', 'perte-poids',
+  'troubles-cognitifs', 'cerebelleux-dose-dependant', 'hyperplasie-gingivale',
+  'titration-lente-obligatoire',
+  'troubles-neuropsy-agressivite', 'troubles-psychiatriques',
+  'pancreatite', 'hyperammonemie',
+  // BZD / hypnotiques (extension sessions 1-5)
+  'amnesie-anterograde', 'parasomnies-complexes', 'somnambulisme',
+  'chute-sujet-age', 'sujet-age-risque-confusion',
+  'sevrage-BZD-like', 'sevrage-possible-si-arret-brutal',
+  'soumission-chimique',
+  'anesthesie',
+  // Divers (extension)
+  'CV-HTA', 'HTA-dose-dep',
+  'demi-vie-longue',
   'myelopathie-B12',
 ]);
 
