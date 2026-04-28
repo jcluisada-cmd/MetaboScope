@@ -3,8 +3,10 @@ import { ALL_MOLECULES, MOLECULES_BY_ID } from '../src/data';
 
 describe('Base de données molécules', () => {
   it('charge un nombre attendu de molécules (sentinelle)', () => {
-    expect(ALL_MOLECULES.length).toBeGreaterThanOrEqual(70);
-    expect(ALL_MOLECULES.length).toBeLessThanOrEqual(85);
+    // Plage post-intégration sessions 6-13 (147 molécules sur 13 fichiers).
+    // Ajuster les bornes si la base évolue significativement.
+    expect(ALL_MOLECULES.length).toBeGreaterThanOrEqual(140);
+    expect(ALL_MOLECULES.length).toBeLessThanOrEqual(160);
   });
 
   it('garantit l\'unicité globale des id', () => {

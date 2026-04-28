@@ -1,5 +1,5 @@
 # CLAUDE.md — MetaboScope
-> **Lis ce fichier en entier avant toute modification.** Dernière mise à jour : 2026-04-28 (T1-T3 livrées, filet de sécurité opérationnel).
+> **Lis ce fichier en entier avant toute modification.** Dernière mise à jour : 2026-04-28 (T4-T12 livrées, base 147 molécules sur 13 fichiers intégrée).
 
 ---
 
@@ -12,8 +12,9 @@
 3. **`docs/superpowers/plans/2026-04-27-metaboscope-modules.md`** — plan d'implémentation 22 tâches sur 7 sessions, prêt à exécuter.
 4. **`DATA_SCHEMA.md`** — schéma JSON v2 normatif des molécules (obligatoire avant toute modif de données).
 5. **`INSTRUCTIONS_PROJET_METABOSCOPE.md`** — contexte clinique étendu, cibles utilisateur, hiérarchie des sources, méthodologie de production des JSON. Lecture recommandée pour toute session "données" ou "ajout molécule".
-6. **`SETUP.md`** — référence de scaffolding initial (déjà appliqué). À consulter si on doit re-scaffolder ou reproduire la config sur un autre poste.
-7. **JSON molécules concernés** dans `src/data/molecules/` — *avant* toute réponse sur une molécule précise.
+6. **`src/data/warnings.md`** — **avertissements et points notables sur les données** : couples CI absolues (§1), codes hors vocabulaire à normaliser v1.0.1 (§2), zones grises (§3), sources uniques à cross-valider (§4), récap PGx CPIC (§5), récap QT (§6), notes par fichier (§7), champs manquants (§8), actions de maintenance (§9). À consulter pour toute question clinique fine ou avant une décision sur les données.
+7. **`SETUP.md`** — référence de scaffolding initial (déjà appliqué). À consulter si on doit re-scaffolder ou reproduire la config sur un autre poste.
+8. **JSON molécules concernés** dans `src/data/molecules/` — *avant* toute réponse sur une molécule précise.
 
 > Règle : ne **jamais** modifier `src/data/molecules/*.json` sans `git diff` préalable et validation contre le schéma.
 
@@ -170,7 +171,7 @@ interface Molecule {
 
 **Wrapper de fichier** : chaque JSON est `{ "_metadata": {...}, "molecules": [Molecule, ...] }`.
 
-**Vocabulaire alertes PD — convention `kebab-case` ASCII pur (pas de diacritiques).** Source de vérité : `scripts/validate-molecules.mjs` (Set `PD_CODES`). Liste organisée par sous-domaine (mise à jour cascade C 2026-04-28) :
+**Vocabulaire alertes PD — convention `kebab-case` ASCII pur (pas de diacritiques).** Source de vérité : `scripts/validate-molecules.mjs` (Set `PD_CODES`). Liste organisée par sous-domaine (mise à jour 2026-04-28 post-intégration sessions 6-13) :
 
 - **QT (4)** : `QT-KR` `QT-PR` `QT-CR` `QT-SR`
 - **Sérotonine (3)** : `sero` `sero-faible` `sero-modere`
@@ -185,13 +186,22 @@ interface Molecule {
 - **Antipsychotiques (15)** : `agranulocytose` `akathisie` `aggressivite-boxed-warning` `sedation` `sedation-profonde` `sialorrhee` `bronchospasme-voie-inhalee` `hypotension-orthostatique` `metabolique` `metabolique-prise-poids` `diabete` `hyperprolactinemie` `thyroide-hypo` `SEP` `impulsivite` `idees-suicidaires`
 - **Anticonvulsivants (12)** : `hyponatremie-SIADH` `glaucome-aigu` `glaucome-angle-ferme` `lithiase-renale` `acidose-metabolique` `perte-poids` `troubles-cognitifs` `cerebelleux-dose-dependant` `hyperplasie-gingivale` `titration-lente-obligatoire` `troubles-neuropsy-agressivite` `troubles-psychiatriques` `pancreatite` `hyperammonemie`
 - **BZD / hypnotiques (8)** : `amnesie-anterograde` `parasomnies-complexes` `somnambulisme` `chute-sujet-age` `sujet-age-risque-confusion` `sevrage-BZD-like` `sevrage-possible-si-arret-brutal` `soumission-chimique` `anesthesie`
-- **Divers (4)** : `CV-HTA` `HTA-dose-dep` `demi-vie-longue` `myelopathie-B12`
+- **Cardio / hémodynamique (10)** : `CV-HTA` `HTA` `HTA-dose-dep` `HTA-severe` `tachycardie` `tachycardie-severe` `bradycardie` `palpitations` `syncope` `mort-subite`
+- **Stimulants / NPS (8)** : `insomnie` `anxiete` `agitation` `agitation-extreme` `mydriase` `hyperthermie` `coma` `excited-delirium` `binge-pattern` `donnees-tres-limitees`
+- **Toxicités d'organe étendues (3)** : `IRA` `rhabdomyolyse` `ischemie-myocardique`
+- **CI étendues (2)** : `CI-anorexie-boulimie` `CI-sevrage-alcool-BZD-aigu`
+- **Mésusage / détournement (5)** : `dependance-faible` `detournement-IV-fente-narines` `detournement-reduit-vs-amphetamine` `detournement-cognitive-enhancement` `sevrage-cephalees-fatigue`
+- **Idéation / psychose (4)** : `ideation-suicidaire-adolescent` `ideation-suicidaire-jeune-adulte` `psychose-reactivation` `psychose-vulnerable` `psychose-cannabinoide`
+- **Hépatotox / hypersensibilité étendues (4)** : `hepatotox-rare` `SJS-Lyell-rare` `DRESS-rare` `foetotoxicite-grossesse`
+- **Divers (3)** : `demi-vie-longue` `myelopathie-B12` `rebond-HTA-arret-brutal`
 
-**Total : ~70 codes.** Pour ajouter un code : 1) PR sur `scripts/validate-molecules.mjs` (Set `PD_CODES`), 2) mise à jour de cette liste dans `CLAUDE.md` §6, 3) usage dans les JSON.
+**Total : ~110 codes canoniques.** Pour ajouter un code : 1) PR sur `scripts/validate-molecules.mjs` (Set `PD_CODES`), 2) mise à jour de cette liste dans `CLAUDE.md` §6, 3) usage dans les JSON.
 
-**Préfixes sources autorisés (regex `SOURCE_PREFIX`)** : `PMID:` `DOI:` `FDA:` `EMA:` `ANSM:` `CredibleMeds:` `CPIC:` `DPWG:` `StatPearls:` `HUG:` `CBIP:` `PMC:` `NBK:` `EMCDDA:`
+> **Dette v1.0.1 — codes hors vocabulaire (~150 occurrences)** : les JSON sessions 6-13 contiennent des codes diacritiques (`dépendance-documented`, `sédation`, `mésusage-documented`, `hépatotox`, `idéation-*`, `psychose-réactivation`, etc.) et des codes ad-hoc à normaliser (`psychose-aiguë`, `nausées`, `convulsions`, `hyperthermie-maligne`, etc.). **Ils sont tolérés en runtime** (fallback `pdAlertLabel` → label brut + severity neutral) mais signalés comme **warnings** par `npm run validate:molecules`. Liste exhaustive : `src/data/warnings.md` §2. Normalisation prévue v1.0.1 (cf. plan §16 « Veille v1.0.1 »).
 
-> Aucune source "interne" (`Gemini DR X`, `Plan_de_recherche`, `Mise_à_jour_référentiel`, etc.) n'est acceptée — ce sont des artefacts process LLM. Si une info ne peut pas être sourcée à un préfixe valide, marquer `zone_grise: true` au niveau cellule plutôt que d'inventer une source.
+**Préfixes sources autorisés (regex `SOURCE_PREFIX`)** : `PMID:` `DOI:` `FDA:` `EMA:` `ANSM:` `CredibleMeds:` `CPIC:` `DPWG:` `StatPearls:` `HUG:` `CBIP:` `PMC:` `NBK:` `EMCDDA:` `ResearchGate:` `bioRxiv:` `CDC:`
+
+> Aucune source "interne" (`Gemini DR X`, `Plan_de_recherche`, `Mise_à_jour_référentiel`, `Rapport HUG 2020 extension`, `Rapport MetaboScope Substances`, `métaboscope GPT 3`, `Italie 2014-2025 case series`, `Littérature PK`, etc.) n'est acceptée — ce sont des artefacts process LLM ou des références non préfixées. Le validate les **tolère comme warnings** (dette v1.0.1 documentée dans `src/data/warnings.md` §4). Si une info ne peut pas être sourcée à un préfixe valide, marquer `zone_grise: true` au niveau cellule plutôt que d'inventer une source.
 
 ---
 
@@ -222,29 +232,36 @@ Drogues licites/illicites : alcool 3 phases (aigu/chronique/sevrage), cocaïne/c
 
 ---
 
-## 8. Base de données molécules (état 2026-04-27)
+## 8. Base de données molécules (état 2026-04-28 — v1.0 base intégrée)
 
-**77 molécules consolidées sur 5 fichiers — source de vérité = JSON Claude, sessions 1-5.**
+**147 molécules consolidées sur 13 fichiers — source de vérité = JSON Claude, sessions 1-13. Intégration complète v1.0.**
 
-| Fichier | Molécules | Statut |
-|---------|-----------|--------|
-| molecules_opioides_tso.json | 18 | ✅ validé |
-| molecules_antidepresseurs.json | 14 | ✅ validé |
-| molecules_antipsychotiques.json | 18 | ✅ validé |
-| molecules_thymoregulateurs_anticonvulsivants.json | 13 | ✅ validé |
-| molecules_bzd_hypnotiques.json | ~13 | ✅ session 5 |
+| Fichier | Molécules | Format | Statut |
+|---------|-----------|--------|--------|
+| molecules_opioides_tso.json | 18 | wrapper | ✅ validé |
+| molecules_antidepresseurs.json | 14 | wrapper | ✅ validé |
+| molecules_antipsychotiques.json | 18 | wrapper | ✅ validé |
+| molecules_thymoregulateurs_anticonvulsivants.json | 13 | wrapper | ✅ validé |
+| molecules_bzd_hypnotiques.json | 13 | wrapper | ✅ validé |
+| molecules_psychostimulants.json | 8 | wrapper | ✅ S6 |
+| molecules_drogues_classiques.json | 14 | wrapper | ✅ S7 (alcool 3 phases, cocaïne 3 entités, MDMA MBI 10j) |
+| molecules_hallucinogenes_dissociatifs.json | 11 | wrapper | ✅ S8 |
+| molecules_ghb_derives.json | 4 | wrapper | ✅ S9 |
+| molecules_nps_cathinones.json | 8 | wrapper | ✅ S10 |
+| molecules_nps_opioides_benzo.json | 12 | tableau brut | ✅ S11 (nitazènes, xylazine, étizolam, bromazolam) |
+| molecules_nps_cannabinoides_autres.json | 8 | tableau brut | ✅ S12 (HHC, THCP, MDMB-4en-PINACA, ADB-BUTINACA) |
+| molecules_autres.json | 6 | tableau brut | ✅ S13 (N2O, kava, kratom, phénibut, NAC, poppers) |
 
-Sessions suivantes prévues :
-- S6 : psychostimulants (~8) — `molecules_psychostimulants.json`
-- S7 : drogues classiques — **CRITIQUE USCA** (alcool 3 phases, cocaïne 3 entités, MDMA fenêtre MBI 10j)
-- S8 : hallucinogènes / dissociatifs (~10)
-- S9 : GHB / dérivés (~4)
-- S10 : NPS cathinones (~8)
-- S11 : NPS opioïdes / BZD — **CRITIQUE USCA** (~10)
-- S12 : NPS cannabinoïdes / autres (~8)
-- S13 : autres (N2O, kava, kratom, phénibut, NAC, poppers) (~6)
+**Deux formats de wrapper** acceptés par `src/data/index.ts:extractMolecules()` et `scripts/validate-molecules.mjs:extractMolecules()` :
+- **Format A (sessions 1-10)** : `{ "_metadata": {...}, "molecules": [Molecule, ...] }`
+- **Format B (sessions 11-13)** : `Molecule[]` direct (tableau brut sans wrapper)
 
-**Total projeté : ~140 molécules en v1.0.**
+**Total v1.0 livré : 147 molécules** (vs ~140 projetées). État de fiabilité résumé dans `src/data/warnings.md` :
+- 28 zones grises documentées (warnings.md §3)
+- 13 molécules à source unique à cross-valider (warnings.md §4)
+- 27 PGx CPIC niveau A actionnables (warnings.md §5)
+- 11 QT-KR + 13 QT-PR + 18 QT-CR (warnings.md §6)
+- 11 couples CI absolues v1 (warnings.md §1, voir aussi §9 ci-dessous)
 
 ---
 
@@ -262,6 +279,18 @@ Ces règles ne souffrent AUCUNE exception :
 8. **MDMA CYP2D6 = MBI irréversible**, fenêtre de récupération 10 jours
 9. **Baclofène : QT-CR** (CredibleMeds, ajouté session 1)
 10. **Zones grises obligatoires** : AKR1C4 polymorphismes, OPRM1 A118G, CYP2A6 PGx
+11. **Couples CI absolues v1** (cf. `src/data/warnings.md` §1 — affichage **rouge** systématique en Module 2) :
+    - Poppers + inhibiteurs PDE5 (sildénafil/tadalafil/vardénafil/avanafil) → hypotension sévère/décès
+    - IMAO irréversibles + ISRS/IRSNa/tramadol/triptans → syndrome sérotoninergique fatal
+    - Agomélatine + fluvoxamine → AUC ×60
+    - Ibogaïne + méthadone non sevrée → QTc cumulé / torsade
+    - Valproate + femme en âge de procréer sans contraception (PNDS 2024)
+    - Oxybate Na + alcool → dépression respiratoire (FDA boxed warning)
+    - Nitazènes + naloxone dose standard → résistance, doses 0,8-4 mg + perfusion
+    - Xylazine + naloxone seule → naloxone INEFFICACE sur composante xylazine
+    - Carbamazépine + porteur HLA-B\*1502 (Asie du Sud-Est) → SJS/Lyell
+    - GHB/GBL + alcool → ADH/ALDH saturées, dépression respiratoire fatale
+    - Cocaïne + alcool → cocaéthylène, cardiotoxicité ×18-25
 
 **Hiérarchie sources en cas de conflit :**
 CPIC > CredibleMeds > FDA Drug Interaction Table > JSON Claude > ChatGPT DR
@@ -358,24 +387,26 @@ Pour la suite : voir §16 — chantier post-brainstorming, plan d'implémentatio
 
 ## 16. Chantier post-brainstorming v1 (état au 2026-04-28)
 
-### Avancement (2026-04-28)
+### Avancement (2026-04-28 — fin Sprint 3)
 
 | Session | Tâches | Status | Commits clés |
 |---|---|---|---|
-| **Session 1** (T1-T6) | Filet sécurité + briques utils | 🟡 partiellement (T1-T3 ✅, T4-T6 pending) | `50a0824`→`8a12a59` |
-| Session 2 (T7-T9) | Briques UI restantes + types | ⏸ pending | — |
-| Session 3 (T10-T12) | MoleculeCard | ⏸ pending | — |
-| Session 4 (T13-T17) | Contexts + Module 1 | ⏸ pending | — |
+| **Session 1** (T1-T6) | Filet sécurité + briques utils + Badge + Accordion | ✅ DONE | `50a0824` → `1004c51` |
+| **Session 2** (T7-T9) | AutoComplete + SourceLink + EmptyState + types multi-sources | ✅ DONE | `ba790f1` → `5d60d2f` |
+| **Session 3** (T10-T12) | SummaryHeader + 11 sections + MoleculeCard + smoke tests | ✅ DONE | `5427bf0` → `978db81` |
+| Session 4 (T13-T17) | Disclaimer + Cart + SearchPage + MoleculePage + routing | ⏸ pending | — |
 | Session 5 (T18) | Module 2 Vérificateur | ⏸ pending | — |
 | Session 6 (T19) | Atlas | ⏸ pending | — |
 | Session 7 (T20-T22) | Multi-sources HUG/CBIP + acceptation | ⏸ pending | — |
 
-**Décisions cliniques cristallisées sessions T1-T3 :**
-- **Vocabulaire codes PD étendu** de 22 → ~70 codes ASCII pur (cf. §6 et `scripts/validate-molecules.mjs`). Cascade de migration appliquée à 76 molécules sur 5 fichiers JSON (107 transformations) sans perte clinique.
-- **Préfixes sources étendus** : `PMC:`, `NBK:`, `EMCDDA:` rejoignent les préfixes du plan.
-- **Sources internes LLM bannies** : `Gemini DR X`, `Plan_de_recherche_*`, `Mise_à_jour_*`, `Rapport d'Expertise *`. La règle est désormais : si pas de préfixe sourçable → `zone_grise: true` au niveau cellule, JAMAIS d'invention.
-- **Paire BZD + opioïde = red** (et non amber comme une lecture rapide de §7 le suggérait avant). Cohérent avec FDA boxed warning 2016 (étendu 2019 aux gabapentinoïdes). §7 mis à jour pour expliciter.
-- **4 niveaux de sévérité** (`ok`/`info`/`amber`/`red`) confirmés et documentés. Niveau `info` permet d'afficher un contributeur faible isolé sans déclencher une alerte disproportionnée.
+**Décisions cliniques cristallisées sessions T1-T12 :**
+- **Vocabulaire codes PD canoniques étendu** de 22 → ~110 codes ASCII pur (cf. §6 + `scripts/validate-molecules.mjs:PD_CODES`). ~150 codes hors vocabulaire (diacritiques + ad-hoc) tolérés en runtime via fallback `pdAlertLabel` mais signalés par validate comme **warnings** (à normaliser v1.0.1 — voir plan §16 « Veille v1.0.1 »).
+- **Préfixes sources étendus** : `PMC:`, `NBK:`, `EMCDDA:` (sessions 1-5) puis `ResearchGate:`, `bioRxiv:`, `CDC:` (sessions 6-13) rejoignent les préfixes du plan.
+- **Sources internes LLM bannies** : `Gemini DR X`, `Plan_de_recherche_*`, `métaboscope GPT *`, `Mise_à_jour_*`, `Rapport HUG 2020 extension`, `Rapport MetaboScope Substances`, `Italie 2014-2025`, `Littérature PK`. **Règle absolue** : si pas de préfixe sourçable → `zone_grise: true` au niveau cellule, JAMAIS d'invention. Le validate les **tolère comme warnings** (dette v1.0.1).
+- **Paire BZD + opioïde = red** (FDA boxed warning 2016, étendu 2019 aux gabapentinoïdes). Cf. §7.
+- **4 niveaux de sévérité** (`ok`/`info`/`amber`/`red`) confirmés et documentés.
+- **Validate-molecules en mode errors/warnings** : exit 0 si dette documentée seulement (warnings non bloquants), exit 1 si invariants vraiment cassés (id manquant, JSON invalide, sources ND, etc.).
+- **2 formats de wrapper JSON acceptés** : `{molecules: []}` (sessions 1-10) et `Molecule[]` direct (sessions 11-13). Helper `extractMolecules()` côté `src/data/index.ts` et `validate-molecules.mjs`.
 
 ### Reprise multi-poste
 
@@ -387,11 +418,11 @@ cd MetaboScope
 git checkout feat/v1-implementation
 git pull
 npm install
-npm run validate:molecules    # doit afficher "✓ Tous les invariants respectés"
-npm run test                  # 19 tests doivent PASS (6 data + 13 scoring)
+npm run validate:molecules    # doit afficher "✓ Tous les invariants respectés (avec warnings)"
+npm run test                  # 34 tests doivent PASS (6 data + 13 scoring + 11 labels + 4 MoleculeCard)
 ```
 
-Puis trigger naturel **« lance les subagents »** → reprend automatiquement à T4 (`utils/labels.ts`).
+Puis trigger naturel **« lance les subagents »** → reprend à T13 (`DisclaimerContext + Gate + Modal`).
 
 ### Ce qui a été produit pendant la session brainstorming du 2026-04-27
 

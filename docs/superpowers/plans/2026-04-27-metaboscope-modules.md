@@ -3050,4 +3050,81 @@ Aucun "TODO", "TBD", "implement later", "fill in details". Chaque step montre so
 
 ---
 
+# Veille v1.0.1 — dette technique post-intégration sessions 6-13 (2026-04-28)
+
+> Source autoritative : `src/data/warnings.md` (à conserver en référence — JC). Cette section consolide les **actions à mener avant déploiement AP-HP** v1.0.1, indépendamment du plan v1 lui-même qui reste centré sur T13-T22.
+
+## V1.0.1.A — Normalisation du vocabulaire codes PD (warnings.md §2)
+
+**État** : ~150 warnings émis par `npm run validate:molecules` (exit 0 quand même).
+
+**Actions** :
+1. **Variantes accentuées à fusionner vers ASCII canonique** (16+ occurrences `dépendance-documented`, 12 `sédation`, 2 `sédation-profonde`, 2 `dépendance-mu-opioide`, 2 `hépatotox`, 3 `mésusage-documented`, plus diacritiques sessions 6-13).
+2. **Codes ad-hoc à intégrer au vocabulaire canonique** : `psychose-aiguë` → `psychose-aigue`, `nausées-vomissements` → `nausees-vomissements`, `convulsions`, `hyperthermie-maligne`, `IRA-secondaire`, `binge-pattern-prolongé` → `binge-pattern-prolonge`, etc. Choix : soit garder verbatim (passe en warning permanent), soit normaliser ASCII (préféré).
+3. **Définir un label FR pour chaque nouveau code** dans `src/utils/labels.ts:PD_LABELS` pour éviter le fallback brut côté UI.
+
+**Mode opératoire suggéré** : script Node `scripts/normalize-pd-codes.mjs` qui :
+- Mappe variantes accentuées → ASCII canonique
+- Réécrit les `alertes_pd[]` en place
+- Ne touche pas aux contenus `effet`/`recommandation`/`mecanisme` (ils peuvent garder les diacritiques en français naturel)
+
+## V1.0.1.B — Suppression sources LLM internes (warnings.md §4)
+
+**État** : ~20 occurrences signalées comme warnings par `validate-molecules`.
+
+**Patterns concernés** (cf. `scripts/validate-molecules.mjs:DEPRECATED_SOURCE_PATTERNS`) :
+- `Plan_de_recherche_MetaboScope` (sessions 6-10 cathinones surtout)
+- `métaboscope GPT 3` (alpha-PVP, MDPV)
+- `Italie 2014-2025 case series` (à PMID-iser)
+- `PMC10972361` sans préfixe `:` (à normaliser en `PMC:10972361`)
+- `Gemini DR 2` (`aut_nicotine_pure`)
+- `Mise_à_jour_référentiel` (`aut_tabac_fume`)
+- `Rapport HUG 2020 extension` (`ghb_ghb`, `hal_psilocybine`, `hal_psilocine`, `hal_dmt` — un cas déjà corrigé sur `pst_lisdexamfetamine`)
+- `Rapport MetaboScope Substances` (`hal_2cb`, `hal_ibogaine`)
+- `Littérature PK` (`can_cbn`)
+
+**Actions** : remplacer chaque source LLM interne par soit (a) un PMID/DOI/HUG: réel après vérification source primaire, soit (b) `zone_grise: true` sur la cellule + reclassification.
+
+**Cas particulier** `opi_6_mam` (warnings.md §4) : marqueur forensique critique de consommation héroïne. Source unique `Mise_à_jour_référentiel` à remplacer par PMID forensique primaire dédié — **priorité haute**.
+
+## V1.0.1.C — Cross-validation sources uniques (warnings.md §4)
+
+13 molécules à source unique listées dans warnings.md §4. Priorités :
+- **Haute** (5 molécules) : `opi_6_mam`, `nps_opi_brorphine`, `nps_bzd_clonazolam`, `nps_bzd_flubromazolam`, `nps_phenth_4fa`, `aut_phenibut`
+- **Moyenne** (3 molécules) : `bzd_bromazepam`, `aut_kava` (données 20 ans), `aut_poppers`
+- **Faible** (1 molécule) : `aco_ethosuximide`
+
+## V1.0.1.D — Statut réglementaire FR à confirmer (warnings.md §9.3)
+
+À vérifier avant prod (susceptible d'évoluer entre 2024 et 2026) :
+- `nps_bzd_clonazolam` (non classé 2026 — classement attendu)
+- `nps_bzd_bromazolam` (non classé 2026 — classement attendu)
+- `nps_cb_hhc` (classé juin 2024 — confirmer arrêté exact)
+- `aut_mitragynine` (procédure ANSM en cours)
+
+## V1.0.1.E — Champs manquants prioritaires (warnings.md §8)
+
+Compteurs de molécules avec champ vide :
+- `inducteur` : 108 — Module 2 induction
+- `transporteurs` : 92 — Module 2 transporteurs
+- `inhibiteur` : 90 — Module 2 inhibition
+- `phase1_non_cyp` : 63 — Fiche
+- `pharmacogenetique` : 58 — Module 2 PGx
+- `phase2` : 47 — Fiche
+- `phase1_cyp` : 32 — Fiche
+
+> Concentration sur les NPS (sessions 11-13) reflète l'état réel de la littérature, **pas** un oubli de saisie. Les zones grises documentées (warnings.md §3) absorbent ce manque.
+
+## V1.0.1.F — Notes cliniques par fichier (warnings.md §7)
+
+Conservé tel quel dans `src/data/warnings.md` §7 — c'est la **carte mentale clinique** par classe (méthadone CYP2B6, naltrexone AKR1C4, MDMA MBI 10j, alcool 3 phases, oxybate Na non-linéaire, isotonitazène π-hole Trp293, etc.). Lecture obligatoire pour toute session "données" ou "ajout molécule".
+
+## Phasage proposé v1.0.1
+
+1. **Pré-déploiement AP-HP (bloquant)** : V1.0.1.B priorité haute (`opi_6_mam` + nitazènes/NPS sources fortes) + V1.0.1.A.1 (variantes accentuées simples).
+2. **Post-déploiement (1ère itération)** : V1.0.1.A complet + V1.0.1.D + V1.0.1.E (au moins `inducteur`/`inhibiteur` complétés).
+3. **Itération continue** : V1.0.1.C cross-validation, V1.0.1.E champs spécialisés.
+
+---
+
 *Fin du plan d'implémentation.*
