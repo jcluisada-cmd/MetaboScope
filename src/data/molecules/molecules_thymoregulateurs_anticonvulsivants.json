@@ -111,7 +111,7 @@
           "source": "ANSM:RCP-lithium"
         }
       ],
-      "alertes_pd": ["QT-CR", "fenetre-etroite-0.6-1.2mmol/L", "nephrotox-IEC-AINS", "thyroide-hypo", "teratogene-Ebstein", "sero-ISRS-additif"],
+      "alertes_pd": ["QT-CR", "fenetre-etroite", "nephrotox", "thyroide-hypo", "teratogene-Ebstein", "sero"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["PMID:31724518", "ANSM:RCP-lithium", "CredibleMeds:CR-list-2022"],
       "zone_grise": false,
@@ -279,9 +279,9 @@
           "source": "ANSM:RCP-valproate"
         }
       ],
-      "alertes_pd": ["hepatotox-POLG", "teratogene-ANSM-2018", "hyperammonémie", "pancreatite", "CI-grossesse"],
+      "alertes_pd": ["hepatotox-POLG", "teratogene", "hyperammonemie", "pancreatite", "CI-grossesse"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["PMC3696515", "ANSM:valproate-2018", "NBK620296", "PMC1176375"],
+      "sources_principales": ["PMC:3696515", "ANSM:valproate-2018", "NBK:620296", "PMC:1176375"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["transporteurs", "inducteur"]
@@ -366,7 +366,7 @@
       ],
       "alertes_pd": ["QT-CR", "SJS-Lyell-HLA-B1502", "titration-lente-obligatoire"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["CPIC:lamotrigine-HLA-B-2018", "PMC12853207", "CredibleMeds:CR-list-2022"],
+      "sources_principales": ["CPIC:lamotrigine-HLA-B-2018", "PMC:12853207", "CredibleMeds:CR-list-2022"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_cyp", "phase1_non_cyp", "transporteurs", "inhibiteur", "inducteur"]
@@ -547,7 +547,7 @@
           "source": "ANSM:RCP-carbamazepine"
         }
       ],
-      "alertes_pd": ["hyponatremie-SIADH", "SJS-Lyell-HLA-B1502", "DRESS-HLA-A3101", "teratogene", "agranulocytose-rare"],
+      "alertes_pd": ["hyponatremie-SIADH", "SJS-Lyell-HLA-B1502", "DRESS-HLA-A3101", "teratogene", "agranulocytose"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-carbamazepine", "CPIC:carbamazepine-HLA-2018", "ANSM:thesaurus-2024"],
       "zone_grise": false,
@@ -741,7 +741,7 @@
           "source": "FDA:label-topiramate"
         }
       ],
-      "alertes_pd": ["QT-CR", "seuil-ep-sevrage-paradoxal", "glaucome-aigu", "lithiase-renale", "acidose-metabolique", "perte-poids", "troubles-cognitifs-paraphasie"],
+      "alertes_pd": ["QT-CR", "seuil-ep-sevrage", "glaucome-aigu", "lithiase-renale", "acidose-metabolique", "perte-poids", "troubles-cognitifs"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-topiramate", "CredibleMeds:CR-list-2022"],
       "zone_grise": false,
@@ -808,9 +808,9 @@
           "source": "ANSM:RCP-gabapentine"
         }
       ],
-      "alertes_pd": ["resp-avec-opioides-FDA-2019", "sédation", "sevrage-possible-si-arrêt-brutal"],
+      "alertes_pd": ["resp", "sedation", "sevrage-possible-si-arret-brutal"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["PMID:7265598", "FDA:label-gabapentin", "PMC5691933"],
+      "sources_principales": ["PMID:7265598", "FDA:label-gabapentin", "PMC:5691933"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_cyp", "phase1_non_cyp", "phase2", "inhibiteur", "inducteur", "pharmacogenetique"]
@@ -867,7 +867,7 @@
           "source": "ANSM:RCP-pregabaline"
         }
       ],
-      "alertes_pd": ["resp-avec-opioides-FDA-2019", "sédation", "mesusage-ordonnance-securisee-FR-2021", "sevrage-BZD-like"],
+      "alertes_pd": ["resp", "sedation", "mesusage-documented", "sevrage-BZD-like"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["EMA:Lyrica-EPAR", "PMID:7265598", "ANSM:pregabaline-ordonnance-securisee-2021"],
       "zone_grise": false,
@@ -1145,7 +1145,7 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["resp", "dependance", "teratogene", "sédation-profonde", "demi-vie-longue-90h"],
+      "alertes_pd": ["resp", "dependance", "teratogene", "sedation-profonde", "demi-vie-longue"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-phenobarbital", "ANSM:thesaurus-2024"],
       "zone_grise": false,
@@ -1250,7 +1250,7 @@
           "source": "FDA:label-ethosuximide"
         }
       ],
-      "alertes_pd": ["SJS-rare", "troubles-psychiatriques"],
+      "alertes_pd": ["SJS", "troubles-psychiatriques"],
       "niveau_preuve_global": "IVH-O",
       "sources_principales": ["FDA:label-ethosuximide"],
       "zone_grise": false,
@@ -1333,7 +1333,7 @@
           "source": "EMA:Fycompa-EPAR"
         }
       ],
-      "alertes_pd": ["aggressivite-boxed-warning", "idees-suicidaires", "sédation", "demi-vie-longue-105h"],
+      "alertes_pd": ["aggressivite-boxed-warning", "idees-suicidaires", "sedation", "demi-vie-longue"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["EMA:Fycompa-EPAR", "FDA:boxed-warning-perampanel"],
       "zone_grise": false,

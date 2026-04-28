@@ -142,7 +142,7 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["QT-PR", "ACB-3", "seuil-ep-forte-dose", "agranulocytose", "myocardite", "sialorrhée"],
+      "alertes_pd": ["QT-PR", "ACB-3", "seuil-ep", "agranulocytose", "myocardite", "sialorrhee"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["ANSM:RCP-clozapine", "CredibleMeds:PR-list-2022", "StatPearls:clozapine"],
       "zone_grise": false,
@@ -243,7 +243,7 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["QT-PR", "ACB-1", "métabolique-prise-poids", "diabète"],
+      "alertes_pd": ["QT-PR", "ACB-1", "metabolique-prise-poids", "diabete"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["ANSM:RCP-olanzapine", "CredibleMeds:PR-list-2022", "StatPearls:olanzapine"],
       "zone_grise": false,
@@ -319,7 +319,7 @@
           "source": "ANSM:RCP-risperidone"
         }
       ],
-      "alertes_pd": ["QT-PR", "ACB-1", "hyperprolactinémie", "SEP", "métabolique"],
+      "alertes_pd": ["QT-PR", "ACB-1", "hyperprolactinemie", "SEP", "metabolique"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["ANSM:RCP-risperidone", "CredibleMeds:PR-list-2022", "CPIC:antipsychotics-CYP2D6-2023"],
       "zone_grise": false,
@@ -393,7 +393,7 @@
           "source": "ANSM:RCP-paliperidone"
         }
       ],
-      "alertes_pd": ["QT-PR", "ACB-3-Boustani-2012", "hyperprolactinémie", "métabolique"],
+      "alertes_pd": ["QT-PR", "ACB-3", "hyperprolactinemie", "metabolique"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["ANSM:RCP-paliperidone", "CredibleMeds:PR-list-2022", "StatPearls:paliperidone"],
       "zone_grise": false,
@@ -460,7 +460,7 @@
           "source": "ANSM:RCP-quetiapine"
         }
       ],
-      "alertes_pd": ["QT-PR", "ACB-3", "seuil-ep-forte-dose", "hypotension-orthostatique", "métabolique"],
+      "alertes_pd": ["QT-PR", "ACB-3", "seuil-ep", "hypotension-orthostatique", "metabolique"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["ANSM:RCP-quetiapine", "CredibleMeds:PR-list-2022", "StatPearls:quetiapine"],
       "zone_grise": false,
@@ -536,7 +536,7 @@
           "source": "FDA:label-aripiprazole"
         }
       ],
-      "alertes_pd": ["QT-PR", "ACB-3-Boustani-2012", "akathisie", "impulsivité"],
+      "alertes_pd": ["QT-PR", "ACB-3", "akathisie", "impulsivite"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-aripiprazole", "CredibleMeds:PR-list-2022", "StatPearls:aripiprazole"],
       "zone_grise": false,
@@ -604,7 +604,7 @@
           "source": "FDA:label-brexpiprazole"
         }
       ],
-      "alertes_pd": ["QT-PR", "akathisie", "métabolique"],
+      "alertes_pd": ["QT-PR", "akathisie", "metabolique"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-brexpiprazole", "CredibleMeds:PR-list-2022"],
       "zone_grise": false,
@@ -662,7 +662,7 @@
           "source": "FDA:label-cariprazine"
         }
       ],
-      "alertes_pd": ["QT-PR", "akathisie", "persistance-post-arrêt-3-semaines"],
+      "alertes_pd": ["QT-PR", "akathisie"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-cariprazine", "CredibleMeds:PR-list-2022"],
       "zone_grise": false,
@@ -945,7 +945,7 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["QT-KR", "ACB-3", "SEP", "hypotension-orthostatique", "sédation"],
+      "alertes_pd": ["QT-KR", "ACB-3", "SEP", "hypotension-orthostatique", "sedation"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-chlorpromazine", "CredibleMeds:KR-list-2022", "StatPearls:chlorpromazine"],
       "zone_grise": false,
@@ -1022,9 +1022,9 @@
           "source": "CredibleMeds:KR-list-2022"
         }
       ],
-      "alertes_pd": ["QT-KR", "ACB-3", "sédation", "hypotension-orthostatique"],
+      "alertes_pd": ["QT-KR", "ACB-3", "sedation", "hypotension-orthostatique"],
       "niveau_preuve_global": "IVH-O",
-      "sources_principales": ["ANSM:RCP-cyamemazine", "CredibleMeds:KR-list-2022", "Rapport d'Expertise HUG 2020 extension"],
+      "sources_principales": ["ANSM:RCP-cyamemazine", "CredibleMeds:KR-list-2022", "HUG:carte_cytochromes_2020"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_non_cyp", "phase2", "transporteurs", "inducteur"]
@@ -1089,7 +1089,7 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["QT-KR", "ACB-3", "sédation-profonde", "hypotension-orthostatique"],
+      "alertes_pd": ["QT-KR", "ACB-3", "sedation-profonde", "hypotension-orthostatique"],
       "niveau_preuve_global": "IVH-O",
       "sources_principales": ["ANSM:RCP-levomepromazine", "CredibleMeds:KR-list-2022"],
       "zone_grise": false,
@@ -1143,9 +1143,9 @@
           "source": "Rapport d'Expertise HUG 2020 extension"
         }
       ],
-      "alertes_pd": ["ACB-3", "sédation", "sujet-âgé-risque-confusion"],
+      "alertes_pd": ["ACB-3", "sedation", "sujet-age-risque-confusion"],
       "niveau_preuve_global": "IVH-O",
-      "sources_principales": ["ANSM:RCP-alimemazine", "Rapport d'Expertise HUG 2020 extension"],
+      "sources_principales": ["ANSM:RCP-alimemazine", "HUG:carte_cytochromes_2020"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_non_cyp", "phase2", "transporteurs", "inhibiteur", "inducteur"]
@@ -1187,7 +1187,7 @@
           "source": "CredibleMeds:KR-list-2022"
         }
       ],
-      "alertes_pd": ["QT-KR", "hyperprolactinémie-marquée", "SEP"],
+      "alertes_pd": ["QT-KR", "hyperprolactinemie", "SEP"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["ANSM:RCP-amisulpride", "CredibleMeds:KR-list-2022"],
       "zone_grise": false,
@@ -1231,7 +1231,7 @@
           "source": "CredibleMeds:KR-list-2022"
         }
       ],
-      "alertes_pd": ["QT-KR", "hyperprolactinémie", "SEP"],
+      "alertes_pd": ["QT-KR", "hyperprolactinemie", "SEP"],
       "niveau_preuve_global": "IVH-O",
       "sources_principales": ["ANSM:RCP-sulpiride", "CredibleMeds:KR-list-2022"],
       "zone_grise": false,
@@ -1283,7 +1283,7 @@
           "source": "CredibleMeds:KR-list-2022"
         }
       ],
-      "alertes_pd": ["QT-KR", "hyperprolactinémie", "SEP"],
+      "alertes_pd": ["QT-KR", "hyperprolactinemie", "SEP"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["ANSM:RCP-tiapride", "CredibleMeds:KR-list-2022"],
       "zone_grise": false,
@@ -1357,7 +1357,7 @@
           "source": "FDA:REMS-adasuve"
         }
       ],
-      "alertes_pd": ["QT-CR", "ACB-2", "seuil-ep", "SEP", "bronchospasme-voie-inhalée"],
+      "alertes_pd": ["QT-CR", "ACB-2", "seuil-ep", "SEP", "bronchospasme-voie-inhalee"],
       "niveau_preuve_global": "IVH-O",
       "sources_principales": ["ANSM:RCP-loxapine", "FDA:REMS-adasuve", "CredibleMeds:CR-list-2022"],
       "zone_grise": false,

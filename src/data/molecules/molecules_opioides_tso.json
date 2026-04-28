@@ -190,7 +190,7 @@
       ],
       "alertes_pd": [],
       "niveau_preuve_global": "IVH-O",
-      "sources_principales": ["EMA:Selincro-EPAR", "Gemini DR 2"],
+      "sources_principales": ["EMA:Selincro-EPAR"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["transporteurs", "inhibiteur", "inducteur", "pharmacogenetique"]
@@ -250,7 +250,7 @@
       ],
       "alertes_pd": [],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["FDA:label-naloxone", "Gemini DR 3"],
+      "sources_principales": ["FDA:label-naloxone"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_cyp", "phase1_non_cyp", "transporteurs", "inhibiteur", "inducteur", "pharmacogenetique"]
@@ -512,7 +512,7 @@
       ],
       "alertes_pd": ["QT-PR", "resp", "sero-faible"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["FDA:label-buprenorphine", "CredibleMeds:PR-list-2022", "Gemini DR 1"],
+      "sources_principales": ["FDA:label-buprenorphine", "CredibleMeds:PR-list-2022"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["inducteur"]
@@ -855,7 +855,7 @@
       ],
       "alertes_pd": ["resp", "sero-faible", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["ANSM:RCP-morphine", "Mise_à_jour_référentiel", "StatPearls:morphine"],
+      "sources_principales": ["ANSM:RCP-morphine", "StatPearls:morphine"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_cyp", "phase1_non_cyp", "inhibiteur", "inducteur"]
@@ -1163,7 +1163,7 @@
           "source": "ANSM:RCP-acamprosate"
         }
       ],
-      "alertes_pd": ["nephrotox-contexte"],
+      "alertes_pd": ["nephrotox"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["ANSM:RCP-acamprosate", "PMID:PMC2853976"],
       "zone_grise": false,
@@ -1209,7 +1209,7 @@
       ],
       "alertes_pd": ["QT-CR", "resp", "seuil-ep-sevrage"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["ANSM:RCP-baclofene", "CredibleMeds:CR-list-2022", "Rapport d'Expertise HUG 2020 extension"],
+      "sources_principales": ["ANSM:RCP-baclofene", "CredibleMeds:CR-list-2022", "HUG:carte_cytochromes_2020"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_cyp", "phase1_non_cyp", "phase2", "transporteurs", "inhibiteur", "inducteur", "pharmacogenetique"]
@@ -1333,7 +1333,7 @@
       ],
       "alertes_pd": ["hepatotox", "CI-alcool"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["FDA:label-disulfiram", "ANSM:thesaurus-2024", "Mise_à_jour_référentiel"],
+      "sources_principales": ["FDA:label-disulfiram", "ANSM:thesaurus-2024"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_cyp", "phase2", "transporteurs", "inducteur"]
@@ -1392,7 +1392,7 @@
           "source": "FDA:label-varenicline"
         }
       ],
-      "alertes_pd": ["troubles-neuropsy-historique"],
+      "alertes_pd": [],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-varenicline", "StatPearls:varenicline"],
       "zone_grise": false,
@@ -1479,7 +1479,7 @@
       ],
       "alertes_pd": ["CV-HTA"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["Gemini DR 2", "Gemini DR 1", "ANSM:RCP-nicotine"],
+      "sources_principales": ["ANSM:RCP-nicotine"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_non_cyp", "transporteurs", "inhibiteur"]
