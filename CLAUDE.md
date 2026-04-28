@@ -198,12 +198,20 @@ Autocomplete DCI + noms commerciaux + synonymes NPS. Fiche complète : profil m�
 
 **Module 2 — Vérificateur de co-prescription** (à implémenter — helpers prêts)
 2 à 6 molécules. Interactions PK (substrat commun, inhibition/induction) + alertes PD cumulées :
-- QT cumulé : KR=3, PR=2, CR=1, SR=1 → rouge si total ≥ 3 ou ≥ 2 KR
-- Score sérotonine : triade ISRS/IRSNA/IMAO/opioïdes séro/linézolide/triptans
-- Triade resp : BZD + opioïde + CNS dépresseur → rouge systématique
-- ACB cumulé : ambre ≥ 3, rouge ≥ 6
-- Seuil épileptogène
-- Si génotype CYP2D6/2C19/2B6 renseigné : croiser avec PGx CPIC niveau A
+
+**Sévérité retournée par les helpers** (4 niveaux, non 3 comme dans une lecture rapide) :
+- `'ok'` : aucun contributeur — pas d'affichage UI dédié
+- `'info'` : 1 contributeur isolé faible (ex. QT-SR seul, sero-faible seul) — affichage informationnel doux, pas une alerte
+- `'amber'` : seuil intermédiaire — alerte à pondérer cliniquement
+- `'red'` : seuil critique — combinaison à proscrire sauf bénéfice supérieur dûment justifié
+
+**Scores PD :**
+- **QT cumulé** : KR=3, PR=2, CR=1, SR=1 → `red` si total ≥ 3 ou ≥ 2 KR ; `amber` si total ≥ 2 ; `info` si 1 contributeur ; `ok` sinon
+- **Sérotoninergique** : triade ISRS/IRSNA/IMAO/opioïdes séro/linézolide/triptans → `red` si triade ; `info` si 1 contributeur faible isolé
+- **Respiratoire** : `red` dès la **paire BZD + opioïde** (FDA boxed warning 2016 — paire la plus létale du périmètre USCA, première cause d'overdose). Triade BZD + opioïde + autre dépresseur CNS → `red` a fortiori. `amber` si paire (BZD ou opioïde) + autre dépresseur CNS sans le partenaire critique.
+- **ACB cumulé** : `amber` ≥ 3, `red` ≥ 6
+- **Seuil épileptogène** : liste de contributeurs (pas de scoring numérique)
+- **PGx** : si génotype CYP2D6/2C19/2B6 renseigné, croiser avec recommandation CPIC niveau A *(report v1.1, pas exposé en UI v1)*
 
 **Module 3 — Substances** (stub en place)
 Drogues licites/illicites : alcool 3 phases (aigu/chronique/sevrage), cocaïne/cocaéthylène/crack (AEME), MDMA (MBI CYP2D6 irréversible, fenêtre 10j), cannabis THC/CBD, héroïne/6-MAM, GHB, kétamine, psilocybine, NPS… Filtre actuel : regex sur classes contenant `nps|drogue|alcool|cannabi|opioïde stupéfiant|hallucinog|dissociatif|stimulant illicite|stupéfiant|cathinone|nitazène`.
