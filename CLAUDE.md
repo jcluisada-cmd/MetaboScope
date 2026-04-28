@@ -166,8 +166,28 @@ interface Molecule {
 
 **Wrapper de fichier** : chaque JSON est `{ "_metadata": {...}, "molecules": [Molecule, ...] }`.
 
-**Vocabulaire alertes PD (codes compacts) :**
-`QT-KR` / `QT-PR` / `QT-CR` / `QT-SR` | `sero` / `sero-faible` / `sero-modere` | `resp` | `ACB-1/2/3` | `seuil-ep` / `seuil-ep-sevrage` | `hepatotox` / `nephrotox` / `myocardite` | `CI-IMAO` / `CI-fluvoxamine` / `CI-sildenafil` / `CI-grossesse` | `teratogene` | `SJS-Lyell-HLA-B1502` / `DRESS-HLA-A3101` | `fenetre-etroite` | `mesusage-documented` | `dependance-mu-opioide` | `myelopathie-B12`
+**Vocabulaire alertes PD — convention `kebab-case` ASCII pur (pas de diacritiques).** Source de vérité : `scripts/validate-molecules.mjs` (Set `PD_CODES`). Liste organisée par sous-domaine (mise à jour cascade C 2026-04-28) :
+
+- **QT (4)** : `QT-KR` `QT-PR` `QT-CR` `QT-SR`
+- **Sérotonine (3)** : `sero` `sero-faible` `sero-modere`
+- **Respiration (1)** : `resp`
+- **ACB cumul anticholinergique (3)** : `ACB-1` `ACB-2` `ACB-3`
+- **Seuil épileptogène (2)** : `seuil-ep` `seuil-ep-sevrage`
+- **Toxicités d'organe (4)** : `hepatotox` `hepatotox-POLG` `nephrotox` `myocardite`
+- **Contre-indications absolues (5)** : `CI-IMAO` `CI-fluvoxamine` `CI-sildenafil` `CI-grossesse` `CI-alcool`
+- **Tératogénicité (3)** : `teratogene` `teratogene-Ebstein` `teratogene-hydantoine`
+- **Hypersensibilité grave (5)** : `SJS` `SJS-Lyell-HLA-B1502` `DRESS` `DRESS-HLA-A3101` `SMN`
+- **Mésusage / dépendance (5)** : `fenetre-etroite` `mesusage-documented` `dependance` `dependance-documented` `dependance-mu-opioide`
+- **Antipsychotiques (15)** : `agranulocytose` `akathisie` `aggressivite-boxed-warning` `sedation` `sedation-profonde` `sialorrhee` `bronchospasme-voie-inhalee` `hypotension-orthostatique` `metabolique` `metabolique-prise-poids` `diabete` `hyperprolactinemie` `thyroide-hypo` `SEP` `impulsivite` `idees-suicidaires`
+- **Anticonvulsivants (12)** : `hyponatremie-SIADH` `glaucome-aigu` `glaucome-angle-ferme` `lithiase-renale` `acidose-metabolique` `perte-poids` `troubles-cognitifs` `cerebelleux-dose-dependant` `hyperplasie-gingivale` `titration-lente-obligatoire` `troubles-neuropsy-agressivite` `troubles-psychiatriques` `pancreatite` `hyperammonemie`
+- **BZD / hypnotiques (8)** : `amnesie-anterograde` `parasomnies-complexes` `somnambulisme` `chute-sujet-age` `sujet-age-risque-confusion` `sevrage-BZD-like` `sevrage-possible-si-arret-brutal` `soumission-chimique` `anesthesie`
+- **Divers (4)** : `CV-HTA` `HTA-dose-dep` `demi-vie-longue` `myelopathie-B12`
+
+**Total : ~70 codes.** Pour ajouter un code : 1) PR sur `scripts/validate-molecules.mjs` (Set `PD_CODES`), 2) mise à jour de cette liste dans `CLAUDE.md` §6, 3) usage dans les JSON.
+
+**Préfixes sources autorisés (regex `SOURCE_PREFIX`)** : `PMID:` `DOI:` `FDA:` `EMA:` `ANSM:` `CredibleMeds:` `CPIC:` `DPWG:` `StatPearls:` `HUG:` `CBIP:` `PMC:` `NBK:` `EMCDDA:`
+
+> Aucune source "interne" (`Gemini DR X`, `Plan_de_recherche`, `Mise_à_jour_référentiel`, etc.) n'est acceptée — ce sont des artefacts process LLM. Si une info ne peut pas être sourcée à un préfixe valide, marquer `zone_grise: true` au niveau cellule plutôt que d'inventer une source.
 
 ---
 

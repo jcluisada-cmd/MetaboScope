@@ -103,17 +103,33 @@
   ],
 
   "alertes_pd": [
+    // Convention : kebab-case ASCII pur, pas de diacritiques
+    // Source de vérité : scripts/validate-molecules.mjs (Set PD_CODES)
+    // Liste exhaustive et organisation par sous-domaine : voir CLAUDE.md §6
     "QT-KR | QT-PR | QT-CR | QT-SR",
     "sero | sero-faible | sero-modere",
     "resp",
     "ACB-1 | ACB-2 | ACB-3",
     "seuil-ep | seuil-ep-sevrage",
-    "hepatotox | nephrotox | myocardite",
-    "CI-IMAO | CI-fluvoxamine | CI-sildenafil | CI-grossesse",
-    "teratogene",
-    "SJS-Lyell-HLA-B1502 | DRESS-HLA-A3101",
-    "fenetre-etroite | mesusage-documented | dependance-mu-opioide",
-    "myelopathie-B12"
+    "hepatotox | hepatotox-POLG | nephrotox | myocardite",
+    "CI-IMAO | CI-fluvoxamine | CI-sildenafil | CI-grossesse | CI-alcool",
+    "teratogene | teratogene-Ebstein | teratogene-hydantoine",
+    "SJS | SJS-Lyell-HLA-B1502 | DRESS | DRESS-HLA-A3101 | SMN",
+    "fenetre-etroite | mesusage-documented",
+    "dependance | dependance-documented | dependance-mu-opioide",
+    "agranulocytose | akathisie | sedation | sedation-profonde | sialorrhee",
+    "metabolique | metabolique-prise-poids | diabete | hyperprolactinemie | thyroide-hypo",
+    "SEP | impulsivite | idees-suicidaires | aggressivite-boxed-warning",
+    "hypotension-orthostatique | bronchospasme-voie-inhalee",
+    "hyponatremie-SIADH | glaucome-aigu | glaucome-angle-ferme",
+    "lithiase-renale | acidose-metabolique | perte-poids",
+    "troubles-cognitifs | cerebelleux-dose-dependant | hyperplasie-gingivale",
+    "titration-lente-obligatoire | troubles-neuropsy-agressivite | troubles-psychiatriques",
+    "pancreatite | hyperammonemie",
+    "amnesie-anterograde | parasomnies-complexes | somnambulisme",
+    "chute-sujet-age | sujet-age-risque-confusion",
+    "sevrage-BZD-like | sevrage-possible-si-arret-brutal | soumission-chimique | anesthesie",
+    "CV-HTA | HTA-dose-dep | demi-vie-longue | myelopathie-B12"
   ],
 
   "niveau_preuve_global": "IVH-C | IVH-O | CAS | FOR | IVA | IVT | AN | ND",
@@ -147,9 +163,14 @@
 - `trace` : contribue < 20% mais cliniquement pertinent (ex: CYP2D6 trace sur méthadone car PM à risque)
 
 ### Sources — Format strict
+
+Préfixes autorisés (regex `SOURCE_PREFIX` dans `scripts/validate-molecules.mjs`) :
+
 ```
 PMID:12345678
 DOI:10.1016/j.xxx.2020.01.001
+PMC:3696515
+NBK:620296
 FDA:Vivitrol_prescribing_information_2023
 EMA:EPAR_suboxone_2019
 ANSM:RCP_methadone_2022
@@ -157,7 +178,12 @@ CredibleMeds:methadone_KR
 CPIC:doi:10.1002/cpt.1602
 DPWG:PMID:21412232
 StatPearls:NBK482451
+HUG:carte_cytochromes_2020
+CBIP:interactions_v2024
+EMCDDA:NPS-benzo-2024
 ```
+
+**⚠️ Sources internes interdites** : `Gemini DR X`, `Plan_de_recherche`, `Mise_à_jour_référentiel`, `Rapport d'Expertise *` etc. Ce sont des artefacts process LLM, pas des sources cliniques sourçables. Si une info ne peut pas être rattachée à un préfixe valide ci-dessus, marquer `zone_grise: true` au niveau cellule plutôt que d'inventer un préfixe.
 
 ### PMID non vérifiés
 Si un PMID provient d'une source secondaire (ChatGPT DR, rapport Gemini) sans vérification directe :
