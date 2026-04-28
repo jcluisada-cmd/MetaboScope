@@ -3,21 +3,49 @@
 
 import type { Molecule, MoleculeFile } from '../types/molecule'
 
+// Sessions 1-10 : format { molecules: Molecule[] }
 import opioides from './molecules/molecules_opioides_tso.json'
 import antidepresseurs from './molecules/molecules_antidepresseurs.json'
 import antipsychotiques from './molecules/molecules_antipsychotiques.json'
 import thymo from './molecules/molecules_thymoregulateurs_anticonvulsivants.json'
 import bzd from './molecules/molecules_bzd_hypnotiques.json'
+import psychostimulants from './molecules/molecules_psychostimulants.json'
+import droguesClassiques from './molecules/molecules_drogues_classiques.json'
+import hallucinogenes from './molecules/molecules_hallucinogenes_dissociatifs.json'
+import ghb from './molecules/molecules_ghb_derives.json'
+import cathinones from './molecules/molecules_nps_cathinones.json'
 
-const FILES: MoleculeFile[] = [
-  opioides as unknown as MoleculeFile,
-  antidepresseurs as unknown as MoleculeFile,
-  antipsychotiques as unknown as MoleculeFile,
-  thymo as unknown as MoleculeFile,
-  bzd as unknown as MoleculeFile,
-]
+// Sessions 11-13 : format Molecule[] (tableau brut)
+import npsOpioidesBenzo from './molecules/molecules_nps_opioides_benzo.json'
+import npsCannabinoïdes from './molecules/molecules_nps_cannabinoides_autres.json'
+import autres from './molecules/molecules_autres.json'
 
-export const ALL_MOLECULES: Molecule[] = FILES.flatMap((f) => f.molecules ?? [])
+// ---------------------------------------------------------------------------
+// Helper : accepte les deux formats de fichier (objet .molecules ou tableau brut)
+// ---------------------------------------------------------------------------
+function extractMolecules(raw: unknown): Molecule[] {
+  if (Array.isArray(raw)) return raw as Molecule[]
+  return ((raw as MoleculeFile).molecules ?? []) as Molecule[]
+}
+
+// ---------------------------------------------------------------------------
+// Index global
+// ---------------------------------------------------------------------------
+export const ALL_MOLECULES: Molecule[] = [
+  opioides,
+  antidepresseurs,
+  antipsychotiques,
+  thymo,
+  bzd,
+  psychostimulants,
+  droguesClassiques,
+  hallucinogenes,
+  ghb,
+  cathinones,
+  npsOpioidesBenzo,
+  npsCannabinoïdes,
+  autres,
+].flatMap((raw) => extractMolecules(raw))
 
 // Index par id pour lookup O(1).
 export const MOLECULES_BY_ID: Map<string, Molecule> = new Map(
@@ -29,13 +57,14 @@ export const CLASSES: string[] = [
   ...new Set(ALL_MOLECULES.map((m) => m.classe)),
 ].sort((a, b) => a.localeCompare(b, 'fr'))
 
-// --- Recherche / autocomplete ---
-
+// ---------------------------------------------------------------------------
+// Recherche / autocomplete
+// ---------------------------------------------------------------------------
 const norm = (s: string): string =>
   s
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // strip accents
+    .replace(/[\u0300-\u036f]/g, '') // strip accents
     .trim()
 
 interface SearchEntry {
@@ -92,7 +121,9 @@ export function getMolecule(id: string): Molecule | undefined {
   return MOLECULES_BY_ID.get(id)
 }
 
-// Pour Module 3 — Substances : filtre sur classes "drogue/NPS/alcool/cannabis"
+// ---------------------------------------------------------------------------
+// Module 3 — Substances (drogues licites, illicites, NPS)
+// ---------------------------------------------------------------------------
 const SUBSTANCE_CLASS_PATTERNS = [
   /nps/i,
   /drogue/i,
@@ -105,6 +136,10 @@ const SUBSTANCE_CLASS_PATTERNS = [
   /stupéfiant/i,
   /cathinone/i,
   /nitazène/i,
+  // Sessions 12-13 : classes hors préfixe "NPS"
+  /phytothérapeutique/i,   // kava
+  /détourné/i,             // poppers ("usage détourné")
+  /alcaloïde\s+végétal/i,  // mitragynine / kratom
 ]
 
 export const SUBSTANCES: Molecule[] = ALL_MOLECULES.filter((m) =>
