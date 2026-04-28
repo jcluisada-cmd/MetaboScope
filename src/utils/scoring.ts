@@ -295,7 +295,7 @@ export interface DocumentedInteraction {
   effet: string
   timing: string | null
   preuve: string
-  ref: string
+  ref: string | string[]
 }
 
 export function findDocumentedInteractions(
