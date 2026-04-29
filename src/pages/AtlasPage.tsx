@@ -15,7 +15,7 @@ const CATEGORIES: { id: AtlasCategory; label: string }[] = [
 export function AtlasPage() {
   const [cat, setCat] = useState<AtlasCategory>('cyp');
   const idx = useMemo(() => buildAtlasIndex(ALL_MOLECULES, cat), [cat]);
-  const sortedKeys = Object.keys(idx).sort();
+  const sortedKeys = Object.keys(idx).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
 
   return (
     <div className="space-y-4 pb-20">
