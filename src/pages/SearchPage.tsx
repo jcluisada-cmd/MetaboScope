@@ -11,6 +11,9 @@ import { pdAlertLabel } from '../utils/labels';
 
 type Filter = 'all' | 'meds' | 'drogues' | 'nps';
 
+// Filtres de classe — regex sur m.classe.
+// Note v1.0 : ~8-12 molécules (poppers, ibogaïne, kratom, kava, 6-MAM, héroïne, etc.) ne tombent
+// que dans "Tous". Audit clinique de classification prévu en v1.0.1 (cf. src/data/warnings.md).
 const FILTERS: { id: Filter; label: string; match: (m: Molecule) => boolean }[] = [
   { id: 'all',     label: 'Tous',         match: () => true },
   { id: 'meds',    label: 'Médicaments',  match: m => !/\b(nps|drogue|alcool|cannabi|hallucinog|dissociatif|stimulant illicite|stupéfiant|cathinone|nitazène)\b/i.test(m.classe) },
@@ -21,6 +24,7 @@ const FILTERS: { id: Filter; label: string; match: (m: Molecule) => boolean }[] 
 export function SearchPage() {
   const navigate = useNavigate();
   const cart = useCart();
+  // `query` est forward-compat : v1.0.1 prévoit de câbler AutoComplete pour filtrer aussi la liste live.
   const [query, _setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [selectMode, setSelectMode] = useState(false);
@@ -38,7 +42,7 @@ export function SearchPage() {
   function toggleSelected(id: string) {
     setSelected(prev => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
   }
@@ -68,14 +72,14 @@ export function SearchPage() {
         />
         <div className="flex flex-wrap gap-2">
           {FILTERS.map(f => (
-            <button key={f.id} type="button" onClick={() => setFilter(f.id)}
+            <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}
                     className={`rounded-full border px-3 py-1 text-xs focus-ring ${
                       filter === f.id ? 'border-teal-500 bg-teal-600/30 text-teal-200' : 'border-navy-700 bg-navy-800 text-gray-300 hover:bg-navy-700'
                     }`}>
               {f.label}
             </button>
           ))}
-          <button type="button" onClick={() => { setSelectMode(s => !s); setSelected(new Set()); }}
+          <button type="button" aria-pressed={selectMode} onClick={() => { setSelectMode(s => !s); setSelected(new Set()); }}
                   className={`ml-auto rounded-full border px-3 py-1 text-xs focus-ring ${
                     selectMode ? 'border-amber-500 bg-amber-600/30 text-amber-200' : 'border-navy-700 bg-navy-800 text-gray-300 hover:bg-navy-700'
                   }`}>
@@ -94,6 +98,7 @@ export function SearchPage() {
               <li key={m.id}
                   className={`rounded-lg border p-3 ${checked ? 'border-amber-500 bg-amber-600/10' : 'border-navy-700 bg-navy-800'}`}>
                 <button type="button"
+                        aria-pressed={selectMode ? checked : undefined}
                         onClick={() => selectMode ? toggleSelected(m.id) : navigate(`/search/${m.id}`)}
                         className="flex w-full items-start gap-3 text-left focus-ring">
                   {selectMode && (
@@ -130,7 +135,7 @@ export function SearchPage() {
             {selected.size > 6 && <span className="text-xs text-amber-300">Au-delà de 6 : lisibilité dégradée</span>}
             <button type="button" disabled={selected.size < 2} onClick={commitSelection}
                     className="rounded-md border border-teal-500 bg-teal-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-ring">
-              Comparer {selected.size > 0 ? selected.size : ''} →
+              {selected.size >= 2 ? `Comparer ${selected.size}` : 'Comparer'} →
             </button>
           </div>
         </div>
