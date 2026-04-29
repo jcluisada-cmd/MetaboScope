@@ -544,3 +544,48 @@ Exécution batch dans la session courante avec checkpoints.
 Pages associées dans `C:/Users/jclui/Documents/ObsidianVaults/wiki-brain/wiki/` :
 - `[[MetaboScope architecture v1]]` — synthèse architecturale durable + évaluation qualité sources
 - `[[MoE multi-LLM extraction]]` — pattern méthodologique réutilisable
+
+---
+
+## 17. Roadmap post-v1.0 (synthèse pour la suite)
+
+> **v1.0 close au 2026-04-29.** 22 tâches du plan livrées sur 7 sessions, 7 commits par session en moyenne (filets de sécurité + briques + 3 modules + multi-source). 0 backend, 0 télémétrie, 0 dépendance hors liste blanche. App PWA navigable hors-ligne après premier chargement.
+
+### v1.0 — livré (jalon actuel)
+
+- **Module 1 — Recherche/Fiche** : autocomplete unifié médicaments + drogues + NPS, fiche détaillée avec bandeau résumé + 11 sections accordéon, deep-link `?openSection=` pour ouvrir une section depuis l'extérieur.
+- **Module 2 — Vérificateur** : panier 2-6 molécules, 5 cartes PD cumulées (QT/sérotonine/respi/ACB/seuil-ep) avec sévérité 4-niveaux, paires PK détectées + interactions documentées, rappel PGx CPIC niveau A, sources consolidées.
+- **Module 3 — Atlas** : index dynamique CYP/UGT/Transporteurs depuis les 147 molécules, tri naturel des isoformes, lien direct vers fiche.
+- **DisclaimerGate** versionné (localStorage `metaboscope.disclaimer.accepted_v1`), bump = re-acceptation forcée.
+- **Multi-source audit** (T21) : `npm run compare:sources` produit `docs/audits/cbip-hug-divergences-{date}.{md,json}` (gitignored, régénérable) — 508 union CBIP × HUG, 57 recouvrement avec JSON, 451 candidats v1.1, 30 divergences high-severity.
+
+### v1.0.1 — dette technique immédiate (1-2 jours, pas de feature)
+
+Détaillée dans §16 sous-section « Veille v1.0.1 ». Synthèse :
+
+1. **Normaliser ~150 codes PD hors vocabulaire** (`src/data/warnings.md` §2) — diacritiques + ad-hoc → ASCII canonique.
+2. **Supprimer ~25 sources LLM internes** (`Gemini DR X`, `métaboscope GPT 3`, etc., `warnings.md` §4) — remplacer par `zone_grise: true` au niveau cellule.
+3. **Cross-valider 13 molécules à source unique** (`warnings.md` §4) — récupérer un préfixe officiel.
+4. **Confirmer statut réglementaire FR** sur les NPS récents (`warnings.md` §9.3).
+5. **Ajouter `aria-label` clinicien** sur la badge cart Interactions (M-5 du review T17) et `aria-pressed` partout où il manque (M-4 du review T15, déjà appliqué partiellement).
+6. **Documenter la divergence Severity** (scoring.ts 4 valeurs vs labels.ts 5 valeurs) en commentaire en-tête des deux fichiers.
+7. **Élargir la regex Atlas transporteurs** (M-3 review T19) — ajouter OAT, MRP, NTCP, OST, BSEP.
+8. **Smoke test `buildAtlasIndex`** (M-6 review T19) — 5 cas, fichier `tests/atlas.test.ts`.
+9. **Empêcher la ré-introduction** du double-padding `pb-24` enfant + Layout (M-4 review T15, M-5 review T18).
+10. **Élargir filtre `meds/drogues/nps` SearchPage** (I-1 review T15) — soit étendre la regex, soit ajouter un champ `bucket` dans le schéma JSON et y mapper une fois pour toutes.
+
+### v1.1 — extension multi-source (1-2 semaines, semi-feature)
+
+1. **Ingestion des 451 candidats CBIP/HUG** dans `src/data/molecules/molecules_extension_cbip_hug.json` — sources préfixées `HUG:` ou `CBIP:`, niveau de preuve `IVH-O`, `zone_grise: true` sur les cellules monosourcées.
+2. **Arbitrage manuel des 30 divergences high-severity** (consigner les décisions dans `src/data/warnings.md`).
+3. **Multi-sourçage cellule par cellule** : `source: string[]` activé partout où HUG ET CBIP corroborent un fait — augmente la confiance affichée en UI.
+4. **Saisie de génotype patient (CYP2D6/2C19/2B6)** : réintroduire `crossPgxWithGenotype` (déjà en place dans `src/utils/pgx.ts`) avec un toggle dans la fiche molécule pour croiser le génotype avec la recommandation CPIC.
+5. **Hook git pre-commit** + CI GitHub Actions (validate + tests + build) — décision reportée v1.0 (YAGNI), à reconsidérer en v1.1 si la fréquence d'ingestion data justifie le filet.
+6. **Code-splitting du bundle** (manualChunks Vite) si gzip dépasse 200 KiB après ingestion.
+
+### v2 — exploratoire (pas avant validation usage AP-HP)
+
+- Cache utilisateur via Dexie (déjà installé, jamais utilisé en v1) — historique des requêtes locales sans PHI.
+- Mode "comparateur sauvegardé" — sérialiser un panier dans une URL partageable (sans PHI).
+- Ingestion ANSM / FDA labels comme 4ème source.
+- Variantes d'affichage par profil utilisateur (psychiatre / pharmacologue / urgentiste).
