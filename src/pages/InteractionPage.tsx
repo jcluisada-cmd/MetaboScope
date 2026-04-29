@@ -1,6 +1,6 @@
 // src/pages/InteractionPage.tsx
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { getMolecule } from '../data';
 import type { Molecule } from '../types/molecule';
@@ -216,9 +216,9 @@ export function InteractionPage() {
                 <strong>{m.nom_dci}</strong>{' '}
                 a une recommandation CPIC niveau A pour{' '}
                 <code className="font-mono text-teal-400">{pgx.gene}</code>.{' '}
-                <a href={`/search/${m.id}?openSection=pgx`} className="text-teal-400 underline focus-ring">
+                <Link to={`/search/${m.id}?openSection=pgx`} className="text-teal-400 underline focus-ring">
                   Voir la fiche détaillée →
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
