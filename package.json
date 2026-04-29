@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
-    "validate:molecules": "node scripts/validate-molecules.js"
+    "validate:molecules": "node scripts/validate-molecules.mjs",
+    "compare:sources": "node scripts/compare-sources.mjs"
   },
   "dependencies": {
     "dexie": "^4.0.10",

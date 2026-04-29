@@ -799,7 +799,7 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["sero", "ACB-1", "CI-IMAO", "hepatotox-contexte-alcool"],
+      "alertes_pd": ["sero", "ACB-1", "CI-IMAO", "hepatotox"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["EMA:Cymbalta-RCP", "FDA:Drug-Interactions-Table-2020"],
       "zone_grise": false,

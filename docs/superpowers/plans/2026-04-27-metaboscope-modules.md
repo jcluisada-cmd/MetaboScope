@@ -12,6 +12,20 @@
 
 ---
 
+## État d'exécution (mise à jour 2026-04-28)
+
+| Tâche | Status | Commits | Note |
+|---|---|---|---|
+| **T1** — Script validation molécules | ✅ DONE | `50a0824`, `a4f396c`, `1370a3b`, `0ed3bfb`, `8bddc90` | Cascade C : extension vocabulaire + 107 corrections JSON. 76 molécules, exit 0. |
+| **T2** — Tests runtime data | ✅ DONE | `0fbef30` | 6 tests PASS verbatim |
+| **T3** — Tests scoring | ✅ DONE | `5b5a669`, `8a12a59` | 13 tests PASS. Décision JC option B : doc §7 alignée sur helper (paire BZD+opi=red FDA boxed warning, 4 niveaux ok/info/amber/red) |
+| **T4-T22** | ⏸ pending | — | À reprendre via `lance les subagents` (cf. CLAUDE.md §16) |
+
+**Branche d'implémentation :** `feat/v1-implementation` (poussée sur `origin`).
+**Reprise** : `git checkout feat/v1-implementation && git pull && npm install`, puis trigger naturel *« lance les subagents »* qui reprendra à T4.
+
+---
+
 ## Cartographie des fichiers
 
 ### Créés (delta sur l'existant)
@@ -71,7 +85,7 @@
 - Create: `scripts/validate-molecules.mjs`
 - Modify: `package.json` (ajout script)
 
-- [ ] **Step 1 : Créer le script de validation**
+- [x] **Step 1 : Créer le script de validation**
 
 ```javascript
 // scripts/validate-molecules.mjs
@@ -157,7 +171,7 @@ if (errors.length === 0) {
 }
 ```
 
-- [ ] **Step 2 : Ajouter le script npm**
+- [x] **Step 2 : Ajouter le script npm**
 
 Modifier `package.json` section `scripts` (ajouter cette ligne, garder les autres) :
 
@@ -165,16 +179,16 @@ Modifier `package.json` section `scripts` (ajouter cette ligne, garder les autre
 "validate:molecules": "node scripts/validate-molecules.mjs"
 ```
 
-- [ ] **Step 3 : Exécuter et vérifier**
+- [x] **Step 3 : Exécuter et vérifier**
 
 Run : `npm run validate:molecules`
 Expected : `Validation : 77 molécules dans 5 fichiers` + `✓ Tous les invariants respectés` (si les JSON existants sont propres) OU une liste d'erreurs précises à corriger avant d'aller plus loin.
 
-- [ ] **Step 4 : Si erreurs détectées, les corriger sur les JSON**
+- [x] **Step 4 : Si erreurs détectées, les corriger sur les JSON**
 
 Toute erreur signale un défaut à corriger dans les JSON eux-mêmes (`src/data/molecules/*.json`), pas dans le script. Re-exécuter `npm run validate:molecules` jusqu'à exit code 0.
 
-- [ ] **Step 5 : Commit**
+- [x] **Step 5 : Commit**
 
 ```bash
 git add scripts/validate-molecules.mjs package.json
@@ -188,7 +202,7 @@ git commit -m "feat(scripts): script de validation des invariants JSON molécule
 **Files:**
 - Create: `tests/data.test.ts`
 
-- [ ] **Step 1 : Écrire les tests**
+- [x] **Step 1 : Écrire les tests**
 
 ```typescript
 // tests/data.test.ts
@@ -233,12 +247,12 @@ describe('Base de données molécules', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer les tests**
+- [x] **Step 2 : Lancer les tests**
 
 Run : `npm run test -- tests/data.test.ts`
 Expected : 6 tests PASS.
 
-- [ ] **Step 3 : Commit**
+- [x] **Step 3 : Commit**
 
 ```bash
 git add tests/data.test.ts
@@ -252,7 +266,7 @@ git commit -m "test(data): tests runtime des invariants molécules"
 **Files:**
 - Create: `tests/scoring.test.ts`
 
-- [ ] **Step 1 : Écrire les tests des 5 scores PD**
+- [x] **Step 1 : Écrire les tests des 5 scores PD**
 
 ```typescript
 // tests/scoring.test.ts
@@ -408,12 +422,12 @@ describe('detectPkPairs', () => {
 });
 ```
 
-- [ ] **Step 2 : Lancer les tests**
+- [x] **Step 2 : Lancer les tests**
 
 Run : `npm run test -- tests/scoring.test.ts`
 Expected : tous PASS si les helpers `scoring.ts` respectent les seuils du `CLAUDE.md §7`. Si un test FAIL, c'est que le helper a un bug à corriger (rare — les helpers sont déjà écrits) OU que les seuils diffèrent : aligner alors le test sur le comportement réel du helper, en signalant la divergence dans le commit.
 
-- [ ] **Step 3 : Commit**
+- [x] **Step 3 : Commit**
 
 ```bash
 git add tests/scoring.test.ts
@@ -3033,6 +3047,83 @@ Aucun "TODO", "TBD", "implement later", "fill in details". Chaque step montre so
 | 7 | T20-T22 | parse-cbip + compare-sources + acceptation | 2-3h |
 
 **Total ~14-20h de travail focused sur 5-7 sessions.**
+
+---
+
+# Veille v1.0.1 — dette technique post-intégration sessions 6-13 (2026-04-28)
+
+> Source autoritative : `src/data/warnings.md` (à conserver en référence — JC). Cette section consolide les **actions à mener avant déploiement AP-HP** v1.0.1, indépendamment du plan v1 lui-même qui reste centré sur T13-T22.
+
+## V1.0.1.A — Normalisation du vocabulaire codes PD (warnings.md §2)
+
+**État** : ~150 warnings émis par `npm run validate:molecules` (exit 0 quand même).
+
+**Actions** :
+1. **Variantes accentuées à fusionner vers ASCII canonique** (16+ occurrences `dépendance-documented`, 12 `sédation`, 2 `sédation-profonde`, 2 `dépendance-mu-opioide`, 2 `hépatotox`, 3 `mésusage-documented`, plus diacritiques sessions 6-13).
+2. **Codes ad-hoc à intégrer au vocabulaire canonique** : `psychose-aiguë` → `psychose-aigue`, `nausées-vomissements` → `nausees-vomissements`, `convulsions`, `hyperthermie-maligne`, `IRA-secondaire`, `binge-pattern-prolongé` → `binge-pattern-prolonge`, etc. Choix : soit garder verbatim (passe en warning permanent), soit normaliser ASCII (préféré).
+3. **Définir un label FR pour chaque nouveau code** dans `src/utils/labels.ts:PD_LABELS` pour éviter le fallback brut côté UI.
+
+**Mode opératoire suggéré** : script Node `scripts/normalize-pd-codes.mjs` qui :
+- Mappe variantes accentuées → ASCII canonique
+- Réécrit les `alertes_pd[]` en place
+- Ne touche pas aux contenus `effet`/`recommandation`/`mecanisme` (ils peuvent garder les diacritiques en français naturel)
+
+## V1.0.1.B — Suppression sources LLM internes (warnings.md §4)
+
+**État** : ~20 occurrences signalées comme warnings par `validate-molecules`.
+
+**Patterns concernés** (cf. `scripts/validate-molecules.mjs:DEPRECATED_SOURCE_PATTERNS`) :
+- `Plan_de_recherche_MetaboScope` (sessions 6-10 cathinones surtout)
+- `métaboscope GPT 3` (alpha-PVP, MDPV)
+- `Italie 2014-2025 case series` (à PMID-iser)
+- `PMC10972361` sans préfixe `:` (à normaliser en `PMC:10972361`)
+- `Gemini DR 2` (`aut_nicotine_pure`)
+- `Mise_à_jour_référentiel` (`aut_tabac_fume`)
+- `Rapport HUG 2020 extension` (`ghb_ghb`, `hal_psilocybine`, `hal_psilocine`, `hal_dmt` — un cas déjà corrigé sur `pst_lisdexamfetamine`)
+- `Rapport MetaboScope Substances` (`hal_2cb`, `hal_ibogaine`)
+- `Littérature PK` (`can_cbn`)
+
+**Actions** : remplacer chaque source LLM interne par soit (a) un PMID/DOI/HUG: réel après vérification source primaire, soit (b) `zone_grise: true` sur la cellule + reclassification.
+
+**Cas particulier** `opi_6_mam` (warnings.md §4) : marqueur forensique critique de consommation héroïne. Source unique `Mise_à_jour_référentiel` à remplacer par PMID forensique primaire dédié — **priorité haute**.
+
+## V1.0.1.C — Cross-validation sources uniques (warnings.md §4)
+
+13 molécules à source unique listées dans warnings.md §4. Priorités :
+- **Haute** (5 molécules) : `opi_6_mam`, `nps_opi_brorphine`, `nps_bzd_clonazolam`, `nps_bzd_flubromazolam`, `nps_phenth_4fa`, `aut_phenibut`
+- **Moyenne** (3 molécules) : `bzd_bromazepam`, `aut_kava` (données 20 ans), `aut_poppers`
+- **Faible** (1 molécule) : `aco_ethosuximide`
+
+## V1.0.1.D — Statut réglementaire FR à confirmer (warnings.md §9.3)
+
+À vérifier avant prod (susceptible d'évoluer entre 2024 et 2026) :
+- `nps_bzd_clonazolam` (non classé 2026 — classement attendu)
+- `nps_bzd_bromazolam` (non classé 2026 — classement attendu)
+- `nps_cb_hhc` (classé juin 2024 — confirmer arrêté exact)
+- `aut_mitragynine` (procédure ANSM en cours)
+
+## V1.0.1.E — Champs manquants prioritaires (warnings.md §8)
+
+Compteurs de molécules avec champ vide :
+- `inducteur` : 108 — Module 2 induction
+- `transporteurs` : 92 — Module 2 transporteurs
+- `inhibiteur` : 90 — Module 2 inhibition
+- `phase1_non_cyp` : 63 — Fiche
+- `pharmacogenetique` : 58 — Module 2 PGx
+- `phase2` : 47 — Fiche
+- `phase1_cyp` : 32 — Fiche
+
+> Concentration sur les NPS (sessions 11-13) reflète l'état réel de la littérature, **pas** un oubli de saisie. Les zones grises documentées (warnings.md §3) absorbent ce manque.
+
+## V1.0.1.F — Notes cliniques par fichier (warnings.md §7)
+
+Conservé tel quel dans `src/data/warnings.md` §7 — c'est la **carte mentale clinique** par classe (méthadone CYP2B6, naltrexone AKR1C4, MDMA MBI 10j, alcool 3 phases, oxybate Na non-linéaire, isotonitazène π-hole Trp293, etc.). Lecture obligatoire pour toute session "données" ou "ajout molécule".
+
+## Phasage proposé v1.0.1
+
+1. **Pré-déploiement AP-HP (bloquant)** : V1.0.1.B priorité haute (`opi_6_mam` + nitazènes/NPS sources fortes) + V1.0.1.A.1 (variantes accentuées simples).
+2. **Post-déploiement (1ère itération)** : V1.0.1.A complet + V1.0.1.D + V1.0.1.E (au moins `inducteur`/`inhibiteur` complétés).
+3. **Itération continue** : V1.0.1.C cross-validation, V1.0.1.E champs spécialisés.
 
 ---
 

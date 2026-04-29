@@ -6,12 +6,13 @@ export function HomePage() {
     <div className="space-y-6">
       <section className="rounded-lg border border-navy-700 bg-navy-800/60 p-5">
         <h1 className="text-2xl font-semibold text-teal-400">
-          MétaboScope — base v0.1
+          MétaboScope — base v1.0
         </h1>
         <p className="mt-2 text-sm text-gray-300 leading-relaxed">
           Aide à la décision clinique sur la métabolisation médicamenteuse —
-          USCA / ELSA, Pitié-Salpêtrière. Trois modules : recherche par molécule,
-          vérificateur de co-prescription, base substances/NPS.
+          USCA / ELSA, Pitié-Salpêtrière. Trois onglets : recherche par molécule
+          (médicaments, drogues, NPS unifiés), vérificateur de co-prescription,
+          atlas des voies métaboliques.
         </p>
         <p className="mt-3 text-xs text-gray-400">
           {ALL_MOLECULES.length} molécules consolidées · {CLASSES.length} classes
@@ -20,11 +21,11 @@ export function HomePage() {
       </section>
 
       <section className="rounded-lg border border-navy-700 bg-navy-800/30 p-5">
-        <h2 className="text-lg font-semibold text-gray-100">Modules</h2>
+        <h2 className="text-lg font-semibold text-gray-100">Onglets</h2>
         <ul className="mt-3 grid sm:grid-cols-3 gap-3 text-sm">
           <li>
             <Link
-              to="/"
+              to="/search"
               className="block rounded-md border border-navy-700 hover:border-teal-500 p-3 focus-ring"
             >
               <div className="font-medium text-teal-400">Recherche</div>
@@ -46,12 +47,12 @@ export function HomePage() {
           </li>
           <li>
             <Link
-              to="/substances"
+              to="/atlas"
               className="block rounded-md border border-navy-700 hover:border-teal-500 p-3 focus-ring"
             >
-              <div className="font-medium text-teal-400">Substances</div>
+              <div className="font-medium text-teal-400">Atlas</div>
               <p className="text-xs text-gray-400 mt-1">
-                Drogues licites / illicites / NPS — données évolutives.
+                Voies métaboliques (CYP / UGT / Transporteurs) — index dynamique du corpus.
               </p>
             </Link>
           </li>
@@ -61,10 +62,10 @@ export function HomePage() {
       <section className="rounded-lg border border-amber-700/40 bg-amber-900/10 p-4 text-amber-100">
         <h2 className="font-semibold text-amber-300">Statut de développement</h2>
         <p className="mt-1 text-xs leading-relaxed">
-          Scaffold v0.1 — fondations en place (types, index de données, scoring PD,
-          PGx). Les écrans Recherche / Interactions / Substances sont en cours
-          d'implémentation. Voir <code className="text-amber-200">CLAUDE.md</code>{' '}
-          pour la roadmap.
+          Sprint 4 livré — Disclaimer + 3 onglets navigables + fiche molécule
+          complète (11 sections). Modules 2 (vérificateur) et 3 (atlas) en cours
+          de finalisation. Voir <code className="text-amber-200">CLAUDE.md</code>{' '}
+          §16 pour la roadmap.
         </p>
       </section>
     </div>

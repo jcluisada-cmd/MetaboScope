@@ -116,7 +116,7 @@
           "source": "ANSM:RCP-diazepam"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "dépendance-documented", "mésusage-documented", "chute-sujet-agé", "ACB-1"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "chute-sujet-age", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-diazepam", "ANSM:RCP-diazepam", "ANSM:thesaurus-2024", "StatPearls:Diazepam"],
       "zone_grise": false,
@@ -193,9 +193,9 @@
           "source": "PMID:16946766"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "dépendance-documented", "mésusage-documented", "ACB-1"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["FDA:label-oxazepam", "ANSM:RCP-oxazepam", "Gemini DR 2", "StatPearls:Oxazepam"],
+      "sources_principales": ["FDA:label-oxazepam", "ANSM:RCP-oxazepam", "StatPearls:Oxazepam"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_cyp", "phase1_non_cyp", "transporteurs", "inhibiteur", "inducteur"]
@@ -268,9 +268,9 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "dépendance-documented", "mésusage-documented", "ACB-1"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["FDA:label-lorazepam", "ANSM:RCP-lorazepam", "Gemini DR 2", "StatPearls:Lorazepam"],
+      "sources_principales": ["FDA:label-lorazepam", "ANSM:RCP-lorazepam", "StatPearls:Lorazepam"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_cyp", "phase1_non_cyp", "transporteurs", "inhibiteur", "inducteur", "pharmacogenetique"]
@@ -328,9 +328,9 @@
           "source": "FDA:boxed-warning-opioids-BZD-2016"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "dépendance-documented", "mésusage-documented", "ACB-1"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["FDA:label-temazepam", "StatPearls:Temazepam", "Gemini DR 2"],
+      "sources_principales": ["FDA:label-temazepam", "StatPearls:Temazepam"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["phase1_non_cyp", "transporteurs", "inhibiteur", "inducteur", "pharmacogenetique"]
@@ -429,7 +429,7 @@
           "source": "EMCDDA:NPS-benzo-2024"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "dépendance-documented", "mésusage-documented", "ACB-1", "seuil-ep-sevrage"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "ACB-1", "seuil-ep-sevrage"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-alprazolam", "ANSM:RCP-alprazolam", "ANSM:thesaurus-2024", "StatPearls:Alprazolam"],
       "zone_grise": false,
@@ -531,7 +531,7 @@
           "source": "EMCDDA:NPS-benzo-2024"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "dépendance-documented", "mésusage-documented", "ACB-1", "seuil-ep-sevrage"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "ACB-1", "seuil-ep-sevrage"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-clonazepam", "ANSM:RCP-clonazepam", "StatPearls:Clonazepam", "PMID:2929773"],
       "zone_grise": false,
@@ -591,7 +591,7 @@
           "source": "FDA:boxed-warning-opioids-BZD-2016"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "dépendance-documented", "mésusage-documented", "ACB-1"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "ACB-1"],
       "niveau_preuve_global": "IVH-O",
       "sources_principales": ["ANSM:RCP-bromazepam"],
       "zone_grise": false,
@@ -691,7 +691,7 @@
           "source": "FDA:label-midazolam"
         }
       ],
-      "alertes_pd": ["resp", "sédation-profonde", "anesthésie", "ACB-1"],
+      "alertes_pd": ["resp", "sedation-profonde", "anesthesie", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-midazolam", "ANSM:RCP-midazolam", "PMID:21412232"],
       "zone_grise": false,
@@ -782,9 +782,9 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["resp", "sédation-profonde", "amnésie-antérograde", "soumission-chimique", "dépendance-documented", "mésusage-documented", "ACB-1"],
+      "alertes_pd": ["resp", "sedation-profonde", "amnesie-anterograde", "soumission-chimique", "dependance-documented", "mesusage-documented", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
-      "sources_principales": ["PMID:9311620", "Plan_de_recherche_MetaboScope", "EMCDDA:NPS-benzo-2024", "StatPearls:Flunitrazepam"],
+      "sources_principales": ["PMID:9311620", "EMCDDA:NPS-benzo-2024", "StatPearls:Flunitrazepam"],
       "zone_grise": false,
       "derniere_maj": "2026-04",
       "champ_manquants": ["transporteurs", "inhibiteur", "inducteur", "pharmacogenetique"]
@@ -881,7 +881,7 @@
           "source": "ANSM:thesaurus-2024"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "somnambulisme", "parasomnies-complexes", "dépendance-documented", "mésusage-documented", "chute-sujet-agé", "ACB-1"],
+      "alertes_pd": ["resp", "sedation", "somnambulisme", "parasomnies-complexes", "dependance-documented", "mesusage-documented", "chute-sujet-age", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-zolpidem", "ANSM:RCP-zolpidem", "FDA:boxed-warning-zolpidem-parasomnia-2019", "ANSM:arrete-07-01-2017-zolpidem"],
       "zone_grise": false,
@@ -955,7 +955,7 @@
           "source": "FDA:label-eszopiclone"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "goût-amer-métallique", "dépendance-documented", "mésusage-documented", "ACB-1"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-eszopiclone", "ANSM:RCP-zopiclone", "PMID:11899453"],
       "zone_grise": false,
@@ -1039,7 +1039,7 @@
           "source": "PMC9427617"
         }
       ],
-      "alertes_pd": ["QT-CR", "ACB-3", "sédation", "dépendance-possible", "chute-sujet-agé", "glaucome-angle-ferme"],
+      "alertes_pd": ["QT-CR", "ACB-3", "sedation", "chute-sujet-age", "glaucome-angle-ferme"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-hydroxyzine", "ANSM:RCP-hydroxyzine", "CredibleMeds:CR-list-2022", "EMA:hydroxyzine-referral-2015", "StatPearls:Hydroxyzine"],
       "zone_grise": false,
@@ -1156,7 +1156,7 @@
           "source": "FDA:boxed-warning-opioids-BZD-2016"
         }
       ],
-      "alertes_pd": ["resp", "sédation", "dépendance-documented", "mésusage-documented", "ACB-1"],
+      "alertes_pd": ["resp", "sedation", "dependance-documented", "mesusage-documented", "ACB-1"],
       "niveau_preuve_global": "IVH-C",
       "sources_principales": ["FDA:label-onfi", "ANSM:RCP-urbanyl", "DPWG:clobazam-CYP2C19-2021", "FDA:label-epidiolex"],
       "zone_grise": false,

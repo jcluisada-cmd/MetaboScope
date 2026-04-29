@@ -22,7 +22,7 @@ export interface CYPEntry {
   rang: Rang
   produit: string
   preuve: NiveauPreuve | string
-  source: string
+  source: string | string[]
   zone_grise?: boolean
 }
 
@@ -32,7 +32,7 @@ export interface NonCYPEntry {
   rang: Rang
   produit: string
   preuve: NiveauPreuve | string
-  source: string
+  source: string | string[]
   zone_grise?: boolean
 }
 
@@ -41,7 +41,7 @@ export interface Phase2Entry {
   rang: Rang
   produit: string
   preuve: NiveauPreuve | string
-  source: string
+  source: string | string[]
   zone_grise?: boolean
 }
 
@@ -49,7 +49,7 @@ export interface TransporteurEntry {
   transporteur: string
   role: 'substrat' | 'inhibiteur' | 'inducteur' | string
   preuve: NiveauPreuve | string
-  source: string
+  source: string | string[]
   zone_grise?: boolean
 }
 
@@ -58,7 +58,7 @@ export interface InhibEntry {
   puissance: Puissance | string
   mecanisme: string
   preuve: NiveauPreuve | string
-  source: string
+  source: string | string[]
   zone_grise?: boolean
 }
 
@@ -67,7 +67,7 @@ export interface InductEntry {
   puissance: Puissance | string
   mecanisme: string
   preuve: NiveauPreuve | string
-  source: string
+  source: string | string[]
   zone_grise?: boolean
 }
 
@@ -90,7 +90,7 @@ export interface PGxEntry {
   niveau_cpic: NiveauCpic
   recommandation: string
   zone_grise: boolean
-  source: string
+  source: string | string[]
 }
 
 export interface InteractionEntry {
@@ -99,7 +99,7 @@ export interface InteractionEntry {
   effet: string
   timing: string | null
   preuve: NiveauPreuve | string
-  source: string
+  source: string | string[]
 }
 
 // Vocabulaire contrôlé des alertes PD (CLAUDE.md + DATA_SCHEMA.md).
@@ -155,6 +155,11 @@ export interface Molecule {
   zone_grise: boolean
   derniere_maj: string
   champ_manquants: string[]
+}
+
+// Normalise une source `string | string[]` en tableau pour itération uniforme côté UI.
+export function normalizeSources(s: string | string[]): string[] {
+  return Array.isArray(s) ? s : [s]
 }
 
 // Wrapper de fichier JSON tel qu'il est sur disque.
