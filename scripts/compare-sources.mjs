@@ -39,10 +39,6 @@ const divergencesCsv = existsSync(join(DATA, 'metaboscope_audit_cbip_vs_hug_dive
   ? readFileSync(join(DATA, 'metaboscope_audit_cbip_vs_hug_divergences.csv'), 'utf8')
   : null;
 
-// Sources brutes (pour cross-référence ; hug_2020_gpt.json souvent absent — handled gracefully)
-const cbip = loadJson(join(DATA, 'cbip_gpt.json'), 'CBIP-GPT');
-const hugOpus = loadJson(join(DATA, 'hug_2020_opus.json'), 'HUG-Opus');
-const hugGpt = loadJson(join(DATA, 'hug_2020_gpt.json'), 'HUG-GPT');
 const json = loadMolecules();
 
 if (!summary || !complete) {
@@ -83,7 +79,11 @@ if (divergencesCsv) {
 // Schéma réel du complete : molecules[] avec { nom_canonique, canonical_key, presence: { cbip, hug_2020_opus }, fiabilite_metaboscope: { niveau } }
 const candidatsIngestion = [];   // molécules dans audit mais absentes du JSON MétaboScope
 const recouvrementJson = [];      // molécules dans audit ET déjà dans JSON
-for (const molAudit of complete.merged_data ?? complete.molecules ?? []) {
+const auditMols = complete.merged_data ?? complete.molecules ?? [];
+if (auditMols.length === 0) {
+  console.warn('[WARN] complete.merged_data/molecules vide ou absent — schéma audit changé ?');
+}
+for (const molAudit of auditMols) {
   const name = molAudit.nom_canonique ?? molAudit.nom ?? molAudit.canonical_key ?? '';
   const k = key(name);
   if (!k) continue;
