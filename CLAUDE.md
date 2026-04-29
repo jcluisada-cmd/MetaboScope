@@ -1,5 +1,5 @@
 # CLAUDE.md — MetaboScope
-> **Lis ce fichier en entier avant toute modification.** Dernière mise à jour : 2026-04-28 (T4-T12 livrées, base 147 molécules sur 13 fichiers intégrée).
+> **Lis ce fichier en entier avant toute modification.** Dernière mise à jour : 2026-04-29 (v1.0 livrée — 3 modules navigables, base 147 molécules, audit multi-source).
 
 ---
 
@@ -103,17 +103,19 @@ MetaboScope/
 │   │   └── OfflineBanner.tsx     ← bandeau si !navigator.onLine
 │   └── pages/
 │       ├── HomePage.tsx          ← landing + nav modules + statut
-│       ├── InteractionPage.tsx   ← STUB — à implémenter Module 2
-│       └── SubstancesPage.tsx    ← liste filtrée par classe (substances/NPS)
+│       ├── InteractionPage.tsx   ← Module 2 — panier + 5 cartes PD + paires PK + PGx (T18)
+│       ├── MoleculePage.tsx      ← fiche détaillée /search/:id (T16)
+│       ├── SearchPage.tsx        ← recherche unifiée /search (T15)
+│       └── AtlasPage.tsx         ← Atlas /atlas — sous-onglets CYP/UGT/Transporteurs (T19)
 └── tests/
     └── setup.ts                  ← @testing-library/jest-dom
 ```
 
 ---
 
-## 5. État de l'application — 2026-04-28
+## 5. État de l'application — 2026-04-29
 
-Build production : ✅ `npm run build` → `dist/` 334 KiB JS gzip 87 KiB · CSS 10 KiB · SW généré · 10 entrées précachées (~342 KiB).
+Build production : ✅ `npm run build` → `dist/` ~588 KiB JS gzip ~148 KiB · CSS 17 KiB gzip 4 KiB · SW généré · 10 entrées précachées (~603 KiB).
 
 | Bloc | État | Notes |
 |---|---|---|
@@ -127,12 +129,12 @@ Build production : ✅ `npm run build` → `dist/` 334 KiB JS gzip 87 KiB · CSS
 | Layout mobile-first + nav + disclaimer + offline | ✅ | navbar bottom mobile / horizontale desktop |
 | **Filet de sécurité (scripts/validate-molecules + tests data + tests scoring)** | ✅ | T1-T3 (2026-04-28) — exit 0 sur 76 molécules, 6+13 tests PASS |
 | **Headers Cloudflare Pages PWA** | ✅ | `public/_headers` : no-cache sur `index.html`/`sw.js`, immutable sur `assets/*` |
-| **Module 1 — Recherche + MoleculeCard** | ❌ | UI à construire (helper `searchMolecules` prêt) — T10-T16 |
-| **Module 2 — Vérificateur co-prescription** | ❌ | UI à construire (helpers prêts) — T18 |
-| Module 3 — Atlas (renomée Substances v0) | ❌ | T19 — onglet Atlas dynamique CYP/UGT/Transporteurs |
-| First-use disclaimer screen (localStorage flag) | ❌ | T13 |
-| Briques UI atomiques (Badge, Accordion, AutoComplete, SourceLink, EmptyState) | ❌ | T5-T8 |
-| Tests smoke (MoleculeCard) | ❌ | À écrire dans T12 |
+| **Module 1 — Recherche + MoleculeCard** | ✅ | T10-T16 livrées — SearchPage + MoleculePage + 11 sections accordéon + bandeau résumé |
+| **Module 2 — Vérificateur co-prescription** | ✅ | T18 livrée — panier + 5 cartes PD + paires PK + PGx |
+| Module 3 — Atlas (renomée Substances v0) | ✅ | T19 livrée — sous-onglets CYP/UGT/Transporteurs dynamiques |
+| First-use disclaimer screen (localStorage flag) | ✅ | T13 livrée — DisclaimerGate versionné |
+| Briques UI atomiques (Badge, Accordion, AutoComplete, SourceLink, EmptyState) | ✅ | T5-T8 livrées sessions 1-2 |
+| Tests smoke (MoleculeCard) | ✅ | T12 livrée — 4 tests passent |
 | Bannière offline | ✅ | `OfflineBanner.tsx` |
 | **Branche d'implémentation** | `feat/v1-implementation` | poussée sur `origin`, prête pour reprise multi-poste |
 
@@ -207,10 +209,10 @@ interface Molecule {
 
 ## 7. Trois modules de l'app
 
-**Module 1 — Recherche par molécule** (à implémenter)
+**Module 1 — Recherche par molécule** (✅ livré v1.0)
 Autocomplete DCI + noms commerciaux + synonymes NPS. Fiche complète : profil métabolique + PGx + alertes PD + sources PMID/DOI cliquables + badge zone grise par cellule.
 
-**Module 2 — Vérificateur de co-prescription** (à implémenter — helpers prêts)
+**Module 2 — Vérificateur de co-prescription** (✅ livré v1.0)
 2 à 6 molécules. Interactions PK (substrat commun, inhibition/induction) + alertes PD cumulées :
 
 **Sévérité retournée par les helpers** (4 niveaux, non 3 comme dans une lecture rapide) :
@@ -227,8 +229,8 @@ Autocomplete DCI + noms commerciaux + synonymes NPS. Fiche complète : profil m�
 - **Seuil épileptogène** : liste de contributeurs (pas de scoring numérique)
 - **PGx** : si génotype CYP2D6/2C19/2B6 renseigné, croiser avec recommandation CPIC niveau A *(report v1.1, pas exposé en UI v1)*
 
-**Module 3 — Substances** (stub en place)
-Drogues licites/illicites : alcool 3 phases (aigu/chronique/sevrage), cocaïne/cocaéthylène/crack (AEME), MDMA (MBI CYP2D6 irréversible, fenêtre 10j), cannabis THC/CBD, héroïne/6-MAM, GHB, kétamine, psilocybine, NPS… Filtre actuel : regex sur classes contenant `nps|drogue|alcool|cannabi|opioïde stupéfiant|hallucinog|dissociatif|stimulant illicite|stupéfiant|cathinone|nitazène`.
+**Module 3 — Atlas** (✅ livré v1.0 — anciennement « Substances »)
+Sous-onglets CYP / UGT / Transporteurs construits dynamiquement depuis `ALL_MOLECULES` via `buildAtlasIndex()`. Drogues + NPS sont désormais indexés dans la recherche unifiée du Module 1 (alcool 3 phases, cocaïne/cocaéthylène/crack, MDMA MBI 10j, cannabis THC/CBD, héroïne/6-MAM, GHB, kétamine, psilocybine, NPS…).
 
 ---
 
@@ -385,19 +387,19 @@ Pour la suite : voir §16 — chantier post-brainstorming, plan d'implémentatio
 
 ---
 
-## 16. Chantier post-brainstorming v1 (état au 2026-04-28)
+## 16. Chantier post-brainstorming v1 (état au 2026-04-29 — v1.0 livrée)
 
-### Avancement (2026-04-28 — fin Sprint 3)
+### Avancement (2026-04-29 — v1.0 close, 7 sessions livrées)
 
 | Session | Tâches | Status | Commits clés |
 |---|---|---|---|
 | **Session 1** (T1-T6) | Filet sécurité + briques utils + Badge + Accordion | ✅ DONE | `50a0824` → `1004c51` |
 | **Session 2** (T7-T9) | AutoComplete + SourceLink + EmptyState + types multi-sources | ✅ DONE | `ba790f1` → `5d60d2f` |
 | **Session 3** (T10-T12) | SummaryHeader + 11 sections + MoleculeCard + smoke tests | ✅ DONE | `5427bf0` → `978db81` |
-| Session 4 (T13-T17) | Disclaimer + Cart + SearchPage + MoleculePage + routing | ⏸ pending | — |
-| Session 5 (T18) | Module 2 Vérificateur | ⏸ pending | — |
-| Session 6 (T19) | Atlas | ⏸ pending | — |
-| Session 7 (T20-T22) | Multi-sources HUG/CBIP + acceptation | ⏸ pending | — |
+| **Session 4** (T13-T17) | Disclaimer + Cart + SearchPage + MoleculePage + routing | ✅ DONE | `7d86754` → `57d8f72` (T13-T17 + fix HomePage) |
+| **Session 5** (T18) | Module 2 Vérificateur | ✅ DONE | `6402da6` → `3c2bcb5` (T18 + fix Link) |
+| **Session 6** (T19) | Atlas | ✅ DONE | `8b7a536` → `ab30b68` (T19 + fix natural sort) |
+| **Session 7** (T20-T22) | T20 skip, T21 compare-sources, T22 acceptance | ✅ DONE | `1766f9a` → `f792152` (T21 + 2 fix-ups), T22 = ce commit |
 
 **Décisions cliniques cristallisées sessions T1-T12 :**
 - **Vocabulaire codes PD canoniques étendu** de 22 → ~110 codes ASCII pur (cf. §6 + `scripts/validate-molecules.mjs:PD_CODES`). ~150 codes hors vocabulaire (diacritiques + ad-hoc) tolérés en runtime via fallback `pdAlertLabel` mais signalés par validate comme **warnings** (à normaliser v1.0.1 — voir plan §16 « Veille v1.0.1 »).
