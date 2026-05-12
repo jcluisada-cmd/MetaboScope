@@ -1,0 +1,33 @@
+# Dépendances Node — réinstallables via `npm install`
+node_modules/
+
+# Cache build TypeScript
+*.tsbuildinfo
+.vite/
+.cache/
+
+# Tests / couverture
+coverage/
+
+# Sources de données externes (gitignorées dans le repo MetaboScope d'origine —
+# reproductibles via les prompts LLM ou les parsers documentés dans le repo source)
+data_hug_cbip/
+docs/audits/
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Logs
+*.log
+npm-debug.log*
+
+# IMPORTANT : `dist/` est volontairement NON ignoré.
+# Le build statique doit être committé dans USCA-Connect pour que Cloudflare Pages
+# (déploiement git-based) le serve sans étape de build supplémentaire.
+# Si JC met en place une CI qui build à chaque push, dist/ peut être déplacé
+# dans .gitignore à ce moment-là.
